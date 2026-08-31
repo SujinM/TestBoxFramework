@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <POU Name="FB_Driver_EtherCATBus" Id="{15000000-0000-4000-8000-000000000090}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK FB_Driver_EtherCATBus
@@ -74,5 +74,9 @@ ELSE
 END_IF
 ]]></ST>
     </Implementation>
+    <LineIds Name="FB_Driver_EtherCATBus">
+      <LineId Id="3" Count="39" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
   </POU>
 </TcPlcObject>

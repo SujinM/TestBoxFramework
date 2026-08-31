@@ -8,12 +8,14 @@ VAR
     Logger     : FB_Logger;
     Runner     : FB_TestRunner;
     Reporter   : FB_TestReport;
-    HmiLogin   : FB_HmiLogin;
-    HmiPopup   : FB_HmiPopup;
+    HmiLogin           : FB_HmiLogin;
+    HmiPopup           : FB_HmiPopup;
+    Driver_EtherCATBus : FB_Driver_EtherCATBus;
 
     // Framework Data Structs
-    HmiControl : ST_HmiControl;
-    TestBase   : FB_TestBase;
+    HmiControl         : ST_HmiControl;
+    TestBase           : FB_TestBase;
+    aTerminals         : ARRAY[1..32] OF ST_TerminalCheck;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -61,6 +63,16 @@ HmiPopup(
     xBtnCancel := HmiControl.Popup.xBtnCancel
 );
 HmiControl.Popup := HmiPopup.stPopup;
+
+// 7. Continuous EtherCAT Bus & Terminal Health Supervisor
+Driver_EtherCATBus(
+    nDevState           := 0,
+    nActualSlaveCount   := 32,
+    nExpectedSlaveCount := 32,
+    nCount              := 32,
+    aTerminals          := aTerminals,
+    xBusHealthy         => HmiControl.xBusHealthy
+);
 ]]></ST>
     </Implementation>
   </POU>
