@@ -57,8 +57,10 @@ HmiLogin(
 
 // 6. Modal Popup Dialog Manager
 HmiPopup(
-    stPopup := HmiControl.Popup
+    xBtnOk     := HmiControl.Popup.xBtnOk,
+    xBtnCancel := HmiControl.Popup.xBtnCancel
 );
+HmiControl.Popup := HmiPopup.stPopup;
 ]]></ST>
     </Implementation>
   </POU>

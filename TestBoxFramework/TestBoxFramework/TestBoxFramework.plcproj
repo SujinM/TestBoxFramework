@@ -71,9 +71,6 @@
     <Compile Include="DUTs\Structs\ST_HmiControl.TcDUT">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="DUTs\Structs\ST_DebounceConfig.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Include="GVLs\GVL_FrameworkConfig.TcGVL">
       <SubType>Code</SubType>
     </Compile>
@@ -81,9 +78,6 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\00_Base\FB_TestBase.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\00_Base\FB_TestCaseBase.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\01_Logging\FB_Logger.TcPOU">
@@ -98,34 +92,13 @@
     <Compile Include="POUs\04_System\FB_SystemInit.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\05_CommonUtilities\FB_Ramp.TcPOU">
+    <Compile Include="POUs\05_HMI\FB_HmiPopup.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\05_CommonUtilities\FB_AnaOutEL.TcPOU">
+    <Compile Include="POUs\05_HMI\FB_HmiLogin.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\05_CommonUtilities\FB_Blinker.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\05_CommonUtilities\FB_Debounce.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\05_CommonUtilities\FB_RangeCheck.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\05_CommonUtilities\FB_Interlock.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\06_HMI\FB_HmiPopup.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\06_HMI\FB_HmiLogin.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\07_Drivers\FB_Driver_EtherCATBus.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\07_Drivers\FB_Driver_DoorInterlock.TcPOU">
+    <Compile Include="POUs\06_Drivers\FB_Driver_EtherCATBus.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\MAIN.TcPOU">
@@ -145,9 +118,8 @@
     <Folder Include="POUs\02_Reporting" />
     <Folder Include="POUs\03_Supervisor" />
     <Folder Include="POUs\04_System" />
-    <Folder Include="POUs\05_CommonUtilities" />
-    <Folder Include="POUs\06_HMI" />
-    <Folder Include="POUs\07_Drivers" />
+    <Folder Include="POUs\05_HMI" />
+    <Folder Include="POUs\06_Drivers" />
   </ItemGroup>
   <ItemGroup>
     <PlaceholderReference Include="Tc2_Standard">
