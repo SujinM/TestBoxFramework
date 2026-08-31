@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_TestBase" Id="{15000000-0000-4000-8000-000000000001}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_TestBase
+// ============================================================================
+// Standardized Base Test Engine for All Test Cases & Test Machines.
+// Manages test lifecycle, elapsed timing, timeout watchdog supervision,
+// progress percentage (0.0% .. 100.0%), and standardized result reporting.
+// ============================================================================
+VAR_INPUT
+    sName       : STRING(80);
+    nCategoryId : UDINT := 0;     // Category or Step identifier
+    sCategory   : STRING(60) := '';// Category descriptive label
+    tTimeout    : TIME := T#60S;  // Watchdog timeout limit (T#0S disables watchdog)
+END_VAR
+VAR_OUTPUT
+    eState      : E_TestState := E_TestState.eState_Idle;
+    bBusy       : BOOL;
+    bDone       : BOOL;
+    eResult     : E_TestResult := E_TestResult.eResult_None;
+    rProgress   : REAL := 0.0;    // Progress percentage (0.0% .. 100.0%)
+    tElapsed    : TIME;
+    stResult    : ST_TestResult;
+END_VAR
+VAR
+    tonTimeout  : TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ── 1. Elapsed & Watchdog Timer Update ──────────────────────────────────────
+IF bBusy THEN
+    tElapsed           := TIME() - stResult.tStart;
+    stResult.tDuration := tElapsed;
+
+    // Timeout watchdog supervision
+    tonTimeout(IN := (tTimeout > T#0S), PT := tTimeout);
+    IF tonTimeout.Q THEN
+        SetFailed('Test timed out - operator or hardware did not respond within limit.');
+    END_IF
+ELSE
+    tonTimeout(IN := FALSE);
+END_IF
+
+eResult := stResult.eResult;
+]]></ST>
+    </Implementation>
+    <Method Name="Start" Id="{15000000-0000-4000-8000-000000000002}">
+      <Declaration><![CDATA[METHOD Start : BOOL
+VAR_INPUT
+    sTestName   : STRING(80) := '';
+    nCategory   : UDINT := 0;
+    sCatName    : STRING(60) := '';
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF sTestName <> '' THEN
+    sName := sTestName;
+END_IF
+IF nCategory <> 0 THEN
+    nCategoryId := nCategory;
+END_IF
+IF sCatName <> '' THEN
+    sCategory := sCatName;
+END_IF
+
+stResult.sTestName     := sName;
+stResult.nCategoryId   := nCategoryId;
+stResult.sCategoryName := sCategory;
+stResult.eResult       := E_TestResult.eResult_None;
+stResult.sMessage      := '';
+stResult.sDetails      := '';
+stResult.bOperatorAck  := FALSE;
+stResult.tStart        := TIME();
+stResult.tEnd          := T#0S;
+stResult.tDuration     := T#0S;
+
+eState    := E_TestState.eState_Running;
+bBusy     := TRUE;
+bDone     := FALSE;
+eResult   := E_TestResult.eResult_None;
+rProgress := 0.0;
+tElapsed  := T#0S;
+
+Start := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetProgress" Id="{15000000-0000-4000-8000-000000000003}">
+      <Declaration><![CDATA[METHOD SetProgress : BOOL
+VAR_INPUT
+    rVal : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF rVal < 0.0 THEN
+    rProgress := 0.0;
+ELSIF rVal > 100.0 THEN
+    rProgress := 100.0;
+ELSE
+    rProgress := rVal;
+END_IF
+
+SetProgress := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetPassed" Id="{15000000-0000-4000-8000-000000000004}">
+      <Declaration><![CDATA[METHOD SetPassed : BOOL
+VAR_INPUT
+    sMessage : STRING(255) := '';
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stResult.eResult   := E_TestResult.eResult_Passed;
+stResult.sMessage  := sMessage;
+stResult.tEnd      := TIME();
+stResult.tDuration := stResult.tEnd - stResult.tStart;
+
+eState    := E_TestState.eState_Done;
+bBusy     := FALSE;
+bDone     := TRUE;
+eResult   := E_TestResult.eResult_Passed;
+rProgress := 100.0;
+
+SetPassed := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetFailed" Id="{15000000-0000-4000-8000-000000000005}">
+      <Declaration><![CDATA[METHOD SetFailed : BOOL
+VAR_INPUT
+    sMessage : STRING(255) := '';
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stResult.eResult   := E_TestResult.eResult_Failed;
+stResult.sMessage  := sMessage;
+stResult.tEnd      := TIME();
+stResult.tDuration := stResult.tEnd - stResult.tStart;
+
+eState    := E_TestState.eState_Done;
+bBusy     := FALSE;
+bDone     := TRUE;
+eResult   := E_TestResult.eResult_Failed;
+rProgress := 100.0;
+
+SetFailed := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetSkipped" Id="{15000000-0000-4000-8000-000000000006}">
+      <Declaration><![CDATA[METHOD SetSkipped : BOOL
+VAR_INPUT
+    sMessage : STRING(255) := '';
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stResult.eResult   := E_TestResult.eResult_Skipped;
+stResult.sMessage  := sMessage;
+stResult.tEnd      := TIME();
+stResult.tDuration := stResult.tEnd - stResult.tStart;
+
+eState    := E_TestState.eState_Done;
+bBusy     := FALSE;
+bDone     := TRUE;
+eResult   := E_TestResult.eResult_Skipped;
+rProgress := 100.0;
+
+SetSkipped := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Abort" Id="{15000000-0000-4000-8000-000000000007}">
+      <Declaration><![CDATA[METHOD Abort : BOOL
+VAR_INPUT
+    sMessage : STRING(255) := 'Test aborted by operator or bus fault.';
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stResult.eResult   := E_TestResult.eResult_Aborted;
+stResult.sMessage  := sMessage;
+stResult.tEnd      := TIME();
+stResult.tDuration := stResult.tEnd - stResult.tStart;
+
+eState    := E_TestState.eState_Aborted;
+bBusy     := FALSE;
+bDone     := TRUE;
+eResult   := E_TestResult.eResult_Aborted;
+rProgress := 0.0;
+
+Abort := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ResetTest" Id="{15000000-0000-4000-8000-000000000008}">
+      <Declaration><![CDATA[METHOD ResetTest : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stResult.sTestName     := '';
+stResult.nCategoryId   := nCategoryId;
+stResult.sCategoryName := sCategory;
+stResult.eResult       := E_TestResult.eResult_None;
+stResult.sMessage      := '';
+stResult.sDetails      := '';
+stResult.bOperatorAck  := FALSE;
+stResult.tStart        := T#0S;
+stResult.tEnd          := T#0S;
+stResult.tDuration     := T#0S;
+
+eState    := E_TestState.eState_Idle;
+bBusy     := FALSE;
+bDone     := FALSE;
+eResult   := E_TestResult.eResult_None;
+rProgress := 0.0;
+tElapsed  := T#0S;
+
+ResetTest := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GetResult" Id="{15000000-0000-4000-8000-000000000009}">
+      <Declaration><![CDATA[METHOD GetResult : ST_TestResult
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[GetResult := stResult;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

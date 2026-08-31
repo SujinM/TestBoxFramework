@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_TestCaseBase" Id="{15000000-0000-4000-8000-000000000010}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_TestCaseBase
+// ============================================================================
+// Lightweight Test Case Composition Helper.
+// ============================================================================
+VAR_INPUT
+    sName       : STRING(80);
+    nCategoryId : UDINT := 0;
+END_VAR
+VAR_OUTPUT
+    eState   : E_TestState := E_TestState.eState_Idle;
+    bBusy    : BOOL;
+    bDone    : BOOL;
+    stResult : ST_TestResult;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Start" Id="{15000000-0000-4000-8000-000000000011}">
+      <Declaration><![CDATA[METHOD Start : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stResult.sTestName     := sName;
+stResult.nCategoryId   := nCategoryId;
+stResult.eResult       := E_TestResult.eResult_None;
+stResult.sMessage      := '';
+stResult.bOperatorAck  := FALSE;
+stResult.tStart        := TIME();
+stResult.tEnd          := T#0S;
+stResult.tDuration     := T#0S;
+
+eState := E_TestState.eState_Running;
+bBusy  := TRUE;
+bDone  := FALSE;
+
+Start := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetPassed" Id="{15000000-0000-4000-8000-000000000012}">
+      <Declaration><![CDATA[METHOD SetPassed : BOOL
+VAR_INPUT
+    sMessage : STRING(255) := '';
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stResult.eResult   := E_TestResult.eResult_Passed;
+stResult.sMessage  := sMessage;
+stResult.tEnd      := TIME();
+stResult.tDuration := stResult.tEnd - stResult.tStart;
+
+eState := E_TestState.eState_Done;
+bBusy  := FALSE;
+bDone  := TRUE;
+
+SetPassed := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetFailed" Id="{15000000-0000-4000-8000-000000000013}">
+      <Declaration><![CDATA[METHOD SetFailed : BOOL
+VAR_INPUT
+    sMessage : STRING(255) := '';
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stResult.eResult   := E_TestResult.eResult_Failed;
+stResult.sMessage  := sMessage;
+stResult.tEnd      := TIME();
+stResult.tDuration := stResult.tEnd - stResult.tStart;
+
+eState := E_TestState.eState_Done;
+bBusy  := FALSE;
+bDone  := TRUE;
+
+SetFailed := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Abort" Id="{15000000-0000-4000-8000-000000000014}">
+      <Declaration><![CDATA[METHOD Abort : BOOL
+VAR_INPUT
+    sMessage : STRING(255) := 'Test aborted by operator.';
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[stResult.eResult   := E_TestResult.eResult_Aborted;
+stResult.sMessage  := sMessage;
+stResult.tEnd      := TIME();
+stResult.tDuration := stResult.tEnd - stResult.tStart;
+
+eState := E_TestState.eState_Aborted;
+bBusy  := FALSE;
+bDone  := TRUE;
+
+Abort := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GetResult" Id="{15000000-0000-4000-8000-000000000015}">
+      <Declaration><![CDATA[METHOD GetResult : ST_TestResult
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[GetResult := stResult;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

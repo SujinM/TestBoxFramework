@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="ST_HmiPopup" Id="{13000000-0000-4000-8000-000000000005}">
+    <Declaration><![CDATA[TYPE ST_HmiPopup :
+STRUCT
+    // ── Dialog Visibility & State ───────────────────────────────────────────
+    bVisible            : BOOL;                        // TRUE to render modal popup window on HMI
+    bBusy               : BOOL;                        // TRUE while popup is active and waiting for operator
+    bDone               : BOOL;                        // TRUE when operator has confirmed or dismissed dialog
+    eType               : E_PopupType := E_PopupType.ePopup_Confirm; // Dialog style / category
+
+    // ── Dialog Content & Labels ─────────────────────────────────────────────
+    sTitle              : STRING(80)  := 'Operator Confirmation'; // Header title
+    sMessage            : STRING(255) := '';                      // Main instruction text
+    sDetail             : STRING(255) := '';                      // Subtitle / context description
+    sOkButtonText       : STRING(30)  := 'CONFIRM / OK';          // Primary confirmation button text
+    sCancelButtonText   : STRING(30)  := 'CANCEL / ABORT';        // Secondary cancel button text
+    bShowCancelButton   : BOOL        := FALSE;                   // TRUE to display cancel button alongside OK
+
+    // ── Operator Controls (Inputs from HMI Buttons) ─────────────────────────
+    xBtnOk              : BOOL; // Operator pressed [CONFIRM / OK] button on popup window
+    xBtnCancel          : BOOL; // Operator pressed [CANCEL] button on popup window
+
+    // ── Results & Feedback ──────────────────────────────────────────────────
+    bConfirmed          : BOOL; // Latched TRUE when operator acknowledged OK
+    bCancelled          : BOOL; // Latched TRUE when operator pressed Cancel
+    bTimeoutOccurred    : BOOL; // Latched TRUE if dialog timed out
+
+    // ── Countdown & Timing ──────────────────────────────────────────────────
+    tTimeout            : TIME        := T#0S; // Configured timeout (T#0S = no timeout)
+    tRemaining          : TIME        := T#0S; // Remaining countdown time
+    sCountdownText      : STRING(20)  := '';   // Formatted countdown e.g. "45 s remaining"
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

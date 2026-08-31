@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="MAIN" Id="{15000000-0000-4000-8000-000000000100}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+    // Framework System & Logging Engines
+    SystemInit : FB_SystemInit;
+    Logger     : FB_Logger;
+    Runner     : FB_TestRunner;
+    Reporter   : FB_TestReport;
+    HmiLogin   : FB_HmiLogin;
+    HmiPopup   : FB_HmiPopup;
+
+    // Framework Data Structs
+    HmiControl : ST_HmiControl;
+    TestBase   : FB_TestBase;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// 1. System Boot & Folder Initializer
+SystemInit(
+    sReportDir := 'C:\TestReports',
+    sLogsDir   := 'C:\TestReports\Logs',
+    sCsvPath   := HmiControl.sReportFilePath
+);
+
+// 2. Continuous File Logger Execution
+Logger(
+    sLoggerName := 'TestBoxFramework',
+    sLogDir     := 'C:\TestReports\Logs'
+);
+
+// 3. Test Sequence Supervisor
+Runner(
+    xStartAll       := HmiControl.xBtnStartAll,
+    xSelectStep     := HmiControl.xBtnStartActive,
+    nSelectedStepId := HmiControl.nActiveCategoryId,
+    xAbortAll       := HmiControl.xBtnAbort,
+    eLastResult     := HmiControl.eActiveResult,
+    xBusHealthy     := HmiControl.xBusHealthy
+);
+
+// 4. CSV Report & Data Manager
+Reporter(
+    xWriteCsv  := HmiControl.xBtnSaveCsv,
+    xLoadCsv   := HmiControl.xBtnLoadData,
+    sMachineNo := HmiControl.sMachineNo,
+    sUserName  := HmiControl.sUserName,
+    sFilePath  := HmiControl.sReportFilePath
+);
+
+// 5. Operator Login & Session Manager
+HmiLogin(
+    sFilePath := HmiControl.sReportFilePath,
+    stLogin   := HmiControl.Login
+);
+
+// 6. Modal Popup Dialog Manager
+HmiPopup(
+    stPopup := HmiControl.Popup
+);
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_TestRunner" Id="{15000000-0000-4000-8000-000000000040}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_TestRunner
+// ============================================================================
+// Generic Test Sequence Supervisor & Gating Controller.
+// Enforces prerequisite check (e.g. Step 1 passed before functional tests).
+// Calculates pass/fail statistics and overall progress percentage (0.0% .. 100.0%).
+// Aborts active tests on bus faults or operator commands.
+// ============================================================================
+VAR_INPUT
+    xStartAll        : BOOL;                                      // Start sequence from first step
+    xSelectStep      : BOOL;                                      // Operator requests specific step
+    nSelectedStepId  : UDINT := 1;                                // Requested step category / ID
+    xAbortAll        : BOOL;                                      // Global abort command
+    eLastResult      : E_TestResult := E_TestResult.eResult_None; // Result of active step
+    xBusHealthy      : BOOL := TRUE;                              // EtherCAT bus / hardware healthy flag
+    nTotalSteps      : UDINT := 7;                                // Total required steps
+    nPrereqStepId    : UDINT := 1;                                // Mandatory initial step ID (0 = none)
+END_VAR
+VAR_OUTPUT
+    nActiveStepId    : UDINT := 1;
+    bSequenceDone    : BOOL;
+    xBlocked         : BOOL; // TRUE if step selected before prerequisite passed
+    xPrereqPassed    : BOOL;
+    xBusFault        : BOOL; // Pulsed TRUE when bus drops out mid-test
+    nPassCount       : UDINT;
+    nFailCount       : UDINT;
+    rOverallProgress : REAL := 0.0; // Overall progress (0.0% to 100.0%)
+    sStatusMessage   : STRING(255);
+END_VAR
+VAR
+    xOldStart       : BOOL;
+    xOldSelect      : BOOL;
+    i               : UDINT;
+    nCompletedTests : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ── 1. Start All Sequence ───────────────────────────────────────────────────
+IF xStartAll AND NOT xOldStart THEN
+    nActiveStepId                    := 1;
+    bSequenceDone                    := FALSE;
+    xBlocked                         := FALSE;
+    xPrereqPassed                    := FALSE;
+    rOverallProgress                 := 0.0;
+    GVL_FrameworkData.nReportCount   := 0;
+    GVL_FrameworkData.eOverallResult := E_TestResult.eResult_None;
+    sStatusMessage                   := 'Test execution started.';
+END_IF
+xOldStart := xStartAll;
+
+// ── 2. Global Abort ─────────────────────────────────────────────────────────
+IF xAbortAll THEN
+    bSequenceDone  := TRUE;
+    sStatusMessage := 'Test sequence aborted by operator.';
+END_IF
+
+// ── 3. Prerequisite Evaluation ──────────────────────────────────────────────
+IF (nPrereqStepId = 0) OR (nActiveStepId = nPrereqStepId AND eLastResult = E_TestResult.eResult_Passed) THEN
+    xPrereqPassed := TRUE;
+END_IF
+
+// ── 4. Continuous Bus Supervision ───────────────────────────────────────────
+IF NOT xBusHealthy AND (nActiveStepId <> nPrereqStepId) AND NOT bSequenceDone THEN
+    xBusFault     := TRUE;
+    xPrereqPassed := FALSE;
+    nActiveStepId := nPrereqStepId;
+    sStatusMessage:= 'ERROR: Bus fault! Aborted back to base step.';
+ELSE
+    xBusFault := FALSE;
+END_IF
+
+// ── 5. Step Selection & Gating ──────────────────────────────────────────────
+IF xSelectStep AND NOT xOldSelect AND NOT bSequenceDone THEN
+    IF (nSelectedStepId = nPrereqStepId) OR xPrereqPassed OR (nPrereqStepId = 0) THEN
+        nActiveStepId  := nSelectedStepId;
+        xBlocked       := FALSE;
+        sStatusMessage := CONCAT('Step selected: ', UDINT_TO_STRING(nSelectedStepId));
+    ELSE
+        xBlocked       := TRUE;
+        sStatusMessage := 'BLOCKED: Must complete prerequisite test first.';
+    END_IF
+END_IF
+xOldSelect := xSelectStep;
+
+// ── 6. Pass / Fail Counter & Overall Percentage Calculation ─────────────────
+nPassCount      := 0;
+nFailCount      := 0;
+nCompletedTests := 0;
+
+FOR i := 1 TO GVL_FrameworkData.nReportCount DO
+    IF GVL_FrameworkData.aTestReport[i].eResult = E_TestResult.eResult_Passed THEN
+        nPassCount      := nPassCount + 1;
+        nCompletedTests := nCompletedTests + 1;
+    ELSIF GVL_FrameworkData.aTestReport[i].eResult = E_TestResult.eResult_Failed THEN
+        nFailCount      := nFailCount + 1;
+        nCompletedTests := nCompletedTests + 1;
+    ELSIF GVL_FrameworkData.aTestReport[i].eResult = E_TestResult.eResult_Skipped THEN
+        nCompletedTests := nCompletedTests + 1;
+    END_IF
+END_FOR
+
+IF nCompletedTests = 0 THEN
+    rOverallProgress := 0.0;
+ELSIF (nTotalSteps > 0) AND (nCompletedTests >= nTotalSteps) THEN
+    rOverallProgress := 100.0;
+    bSequenceDone    := TRUE;
+    sStatusMessage   := 'All qualification tests completed.';
+ELSIF nTotalSteps > 0 THEN
+    rOverallProgress := (UDINT_TO_REAL(nCompletedTests) / UDINT_TO_REAL(nTotalSteps)) * REAL#100.0;
+END_IF
+]]></ST>
+    </Implementation>
+    <Method Name="AddResult" Id="{15000000-0000-4000-8000-000000000041}">
+      <Declaration><![CDATA[METHOD AddResult : BOOL
+VAR_INPUT
+    stResult : ST_TestResult;
+END_VAR
+VAR
+    bFound : BOOL;
+    i      : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bFound := FALSE;
+
+FOR i := 1 TO GVL_FrameworkData.nReportCount DO
+    IF (GVL_FrameworkData.aTestReport[i].nCategoryId = stResult.nCategoryId) AND (stResult.nCategoryId <> 0) THEN
+        GVL_FrameworkData.aTestReport[i] := stResult;
+        bFound := TRUE;
+        EXIT;
+    END_IF
+END_FOR
+
+IF NOT bFound AND (GVL_FrameworkData.nReportCount < GVL_FrameworkConfig.cMaxTestResults) THEN
+    GVL_FrameworkData.nReportCount := GVL_FrameworkData.nReportCount + 1;
+    GVL_FrameworkData.aTestReport[GVL_FrameworkData.nReportCount] := stResult;
+END_IF
+
+AddResult := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ResetSequence" Id="{15000000-0000-4000-8000-000000000042}">
+      <Declaration><![CDATA[METHOD ResetSequence : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[nActiveStepId                    := 1;
+bSequenceDone                    := FALSE;
+xBlocked                         := FALSE;
+xPrereqPassed                    := FALSE;
+rOverallProgress                 := 0.0;
+GVL_FrameworkData.nReportCount   := 0;
+GVL_FrameworkData.eOverallResult := E_TestResult.eResult_None;
+sStatusMessage                   := 'Test sequence reset.';
+
+ResetSequence := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

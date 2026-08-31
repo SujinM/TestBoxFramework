@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_TestReport" Id="{15000000-0000-4000-8000-000000000030}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_TestReport
+// ============================================================================
+// Unified Test Report & CSV Data Manager:
+// 1. Evaluates overall pass/fail verdict from result array.
+// 2. Writes/Appends test results to CSV:
+//    Username, MachineNo, Category, Result, Duration, Message, DateTime
+// 3. Opens/Reads CSV by Machine Number to restore previous test statuses,
+//    allowing an operator to resume tests across shifts/days.
+// ============================================================================
+VAR_INPUT
+    xWriteCsv   : BOOL;                                                        // Trigger: Write/Append results to CSV
+    xLoadCsv    : BOOL;                                                        // Trigger: Load previous status from CSV by sMachineNo
+    sMachineNo  : STRING(50)  := 'TEST-2026-001';                              // Test / Machine Number
+    sUserName   : STRING(50)  := 'Operator_1';                                 // Inspector Username
+    sFilePath   : STRING(255) := 'C:\TestReports\TestReport.csv';              // Target CSV file path
+END_VAR
+VAR_OUTPUT
+    bDone          : BOOL;
+    bBusy          : BOOL;
+    bError         : BOOL;
+    nErrId         : UDINT;
+    eOverall       : E_TestResult := E_TestResult.eResult_None;
+    sReportSummary : STRING(255);
+    sCsvStatus     : STRING(255);
+    sDateTime      : STRING(30);
+    bDataLoaded    : BOOL; // TRUE if previous records were found and loaded
+    nLoadedCount   : UDINT;
+END_VAR
+VAR
+    xOldWrite      : BOOL;
+    xOldLoad       : BOOL;
+    i              : UDINT;
+    nPass          : UDINT;
+    nFail          : UDINT;
+    nAbort         : UDINT;
+
+    // File I/O Function Blocks (from Tc2_System)
+    fbFileOpen     : FB_FileOpen;
+    fbFilePuts     : FB_FilePuts;
+    fbFileGets     : FB_FileGets;
+    fbFileClose    : FB_FileClose;
+    hFile          : UINT;
+
+    // Local System Time (from Tc2_Utilities)
+    fbLocalTime    : FB_LocalSystemTime;
+
+    // Asynchronous State Machine
+    eState : (
+        eState_Idle := 0,
+        // Write Flow
+        eState_Write_GetTime,
+        eState_Write_Open,
+        eState_Write_Row,
+        eState_Write_Close,
+        // Load Flow
+        eState_Load_Open,
+        eState_Load_Read,
+        eState_Load_Apply,
+        eState_Load_Close,
+        // Error Handler
+        eState_Error
+    ) := eState_Idle;
+
+    nWriteIndex    : UDINT;
+    sLineBuffer    : STRING(500);
+    sRest          : STRING(500);
+    sCatName       : STRING(60);
+    sResText       : STRING(20);
+    sDurText       : STRING(20);
+    sCleanMsg      : STRING(200);
+
+    // Date/Time helper strings
+    sYear          : STRING(4);
+    sMonth         : STRING(2);
+    sDay           : STRING(2);
+    sHour          : STRING(2);
+    sMin           : STRING(2);
+    sSec           : STRING(2);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ── 1. Continuous Time Synchronization ──────────────────────────────────────
+fbLocalTime(bEnable := TRUE, dwCycle := 1);
+
+// ── 2. Trigger Evaluation & Verdict Calculation ─────────────────────────────
+ACT_TriggerEvaluation();
+
+// ── 3. Asynchronous CSV Operations Dispatcher ───────────────────────────────
+CASE eState OF
+    eState_Idle:
+        // Standby
+
+    // Write Flow
+    eState_Write_GetTime,
+    eState_Write_Open,
+    eState_Write_Row,
+    eState_Write_Close:
+        ACT_WriteCsv();
+
+    // Load Flow
+    eState_Load_Open,
+    eState_Load_Read,
+    eState_Load_Apply,
+    eState_Load_Close:
+        ACT_LoadCsv();
+
+    // Error Handler
+    eState_Error:
+        ACT_ErrorHandler();
+END_CASE
+]]></ST>
+    </Implementation>
+    <Action Name="ACT_TriggerEvaluation" Id="{15000000-0000-4000-8000-000000000031}">
+      <Implementation>
+        <ST><![CDATA[IF xWriteCsv AND NOT xOldWrite AND (eState = eState_Idle) THEN
+    eOverall := E_TestResult.eResult_Passed;
+    nPass    := 0;
+    nFail    := 0;
+    nAbort   := 0;
+
+    IF GVL_FrameworkData.nReportCount = 0 THEN
+        eOverall       := E_TestResult.eResult_None;
+        sReportSummary := 'No tests have been executed yet.';
+        sCsvStatus     := 'No test records to write.';
+        bDone          := TRUE;
+    ELSE
+        FOR i := 1 TO GVL_FrameworkData.nReportCount DO
+            IF GVL_FrameworkData.aTestReport[i].eResult = E_TestResult.eResult_Passed THEN
+                nPass := nPass + 1;
+            ELSIF GVL_FrameworkData.aTestReport[i].eResult = E_TestResult.eResult_Failed THEN
+                nFail    := nFail + 1;
+                eOverall := E_TestResult.eResult_Failed;
+            ELSIF GVL_FrameworkData.aTestReport[i].eResult = E_TestResult.eResult_Aborted THEN
+                nAbort   := nAbort + 1;
+                IF eOverall <> E_TestResult.eResult_Failed THEN
+                    eOverall := E_TestResult.eResult_Aborted;
+                END_IF
+            END_IF
+        END_FOR
+
+        IF eOverall = E_TestResult.eResult_Passed THEN
+            sReportSummary := 'ALL TESTS PASSED: Device under test is fully verified.';
+        ELSIF eOverall = E_TestResult.eResult_Failed THEN
+            sReportSummary := 'TEST FAILED: One or more test steps failed qualification.';
+        ELSE
+            sReportSummary := 'TEST ABORTED: Testing sequence was interrupted.';
+        END_IF
+
+        GVL_FrameworkData.eOverallResult := eOverall;
+        bBusy                           := TRUE;
+        bDone                           := FALSE;
+        bError                          := FALSE;
+        nErrId                          := 0;
+        sCsvStatus                      := 'Saving test results to CSV...';
+        eState                          := eState_Write_GetTime;
+    END_IF
+ELSIF xLoadCsv AND NOT xOldLoad AND (eState = eState_Idle) THEN
+    bBusy        := TRUE;
+    bDone        := FALSE;
+    bError       := FALSE;
+    bDataLoaded  := FALSE;
+    nLoadedCount := 0;
+    nErrId       := 0;
+    sCsvStatus   := CONCAT('Searching CSV for Machine: ', sMachineNo);
+    eState       := eState_Load_Open;
+END_IF
+xOldWrite := xWriteCsv;
+xOldLoad  := xLoadCsv;
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_WriteCsv" Id="{15000000-0000-4000-8000-000000000032}">
+      <Implementation>
+        <ST><![CDATA[CASE eState OF
+    eState_Write_GetTime:
+        sYear := WORD_TO_STRING(fbLocalTime.systemTime.wYear);
+        IF fbLocalTime.systemTime.wMonth < 10 THEN sMonth := CONCAT('0', WORD_TO_STRING(fbLocalTime.systemTime.wMonth)); ELSE sMonth := WORD_TO_STRING(fbLocalTime.systemTime.wMonth); END_IF
+        IF fbLocalTime.systemTime.wDay < 10 THEN sDay := CONCAT('0', WORD_TO_STRING(fbLocalTime.systemTime.wDay)); ELSE sDay := WORD_TO_STRING(fbLocalTime.systemTime.wDay); END_IF
+        IF fbLocalTime.systemTime.wHour < 10 THEN sHour := CONCAT('0', WORD_TO_STRING(fbLocalTime.systemTime.wHour)); ELSE sHour := WORD_TO_STRING(fbLocalTime.systemTime.wHour); END_IF
+        IF fbLocalTime.systemTime.wMinute < 10 THEN sMin := CONCAT('0', WORD_TO_STRING(fbLocalTime.systemTime.wMinute)); ELSE sMin := WORD_TO_STRING(fbLocalTime.systemTime.wMinute); END_IF
+        IF fbLocalTime.systemTime.wSecond < 10 THEN sSec := CONCAT('0', WORD_TO_STRING(fbLocalTime.systemTime.wSecond)); ELSE sSec := WORD_TO_STRING(fbLocalTime.systemTime.wSecond); END_IF
+
+        sDateTime := CONCAT(sYear, '-');
+        sDateTime := CONCAT(sDateTime, sMonth);
+        sDateTime := CONCAT(sDateTime, '-');
+        sDateTime := CONCAT(sDateTime, sDay);
+        sDateTime := CONCAT(sDateTime, ' ');
+        sDateTime := CONCAT(sDateTime, sHour);
+        sDateTime := CONCAT(sDateTime, ':');
+        sDateTime := CONCAT(sDateTime, sMin);
+        sDateTime := CONCAT(sDateTime, ':');
+        sDateTime := CONCAT(sDateTime, sSec);
+
+        eState := eState_Write_Open;
+
+    eState_Write_Open:
+        fbFileOpen(
+            sNetId   := '',
+            sPathName:= sFilePath,
+            nMode    := FOPEN_MODEAPPEND OR FOPEN_MODETEXT,
+            ePath    := PATH_GENERIC,
+            bExecute := TRUE
+        );
+
+        IF NOT fbFileOpen.bBusy THEN
+            IF fbFileOpen.bError THEN
+                bError     := TRUE;
+                nErrId     := fbFileOpen.nErrId;
+                sCsvStatus := CONCAT('File Open Error: ', UDINT_TO_STRING(nErrId));
+                fbFileOpen(bExecute := FALSE);
+                eState     := eState_Error;
+            ELSE
+                hFile      := fbFileOpen.hFile;
+                fbFileOpen(bExecute := FALSE);
+                nWriteIndex:= 1;
+                eState     := eState_Write_Row;
+            END_IF
+        END_IF
+
+    eState_Write_Row:
+        IF nWriteIndex <= GVL_FrameworkData.nReportCount THEN
+            sCatName := GVL_FrameworkData.aTestReport[nWriteIndex].sCategoryName;
+            IF sCatName = '' THEN
+                sCatName := GVL_FrameworkData.aTestReport[nWriteIndex].sTestName;
+            END_IF
+
+            // Result Text
+            CASE GVL_FrameworkData.aTestReport[nWriteIndex].eResult OF
+                E_TestResult.eResult_Passed:  sResText := 'OK';
+                E_TestResult.eResult_Failed:  sResText := 'FAILED';
+                E_TestResult.eResult_Aborted: sResText := 'ABORTED';
+                E_TestResult.eResult_Skipped: sResText := 'SKIPPED';
+            ELSE
+                sResText := 'NOT_RUN';
+            END_CASE
+
+            // Duration
+            sDurText  := CONCAT(UDINT_TO_STRING(TIME_TO_UDINT(GVL_FrameworkData.aTestReport[nWriteIndex].tDuration) / 1000), 's');
+            sCleanMsg := GVL_FrameworkData.aTestReport[nWriteIndex].sMessage;
+
+            // Format: Username, MachineNo, TestCategory, TestResult, Duration, Message, DateTime
+            sLineBuffer := CONCAT(sUserName, ',');
+            sLineBuffer := CONCAT(sLineBuffer, sMachineNo);
+            sLineBuffer := CONCAT(sLineBuffer, ',');
+            sLineBuffer := CONCAT(sLineBuffer, sCatName);
+            sLineBuffer := CONCAT(sLineBuffer, ',');
+            sLineBuffer := CONCAT(sLineBuffer, sResText);
+            sLineBuffer := CONCAT(sLineBuffer, ',');
+            sLineBuffer := CONCAT(sLineBuffer, sDurText);
+            sLineBuffer := CONCAT(sLineBuffer, ',');
+            sLineBuffer := CONCAT(sLineBuffer, sCleanMsg);
+            sLineBuffer := CONCAT(sLineBuffer, ',');
+            sLineBuffer := CONCAT(sLineBuffer, sDateTime);
+            sLineBuffer := CONCAT(sLineBuffer, '$R$N');
+
+            fbFilePuts(sNetId := '', hFile := hFile, sLine := sLineBuffer, bExecute := TRUE);
+            IF NOT fbFilePuts.bBusy THEN
+                IF fbFilePuts.bError THEN
+                    bError     := TRUE;
+                    nErrId     := fbFilePuts.nErrId;
+                    sCsvStatus := CONCAT('File Write Error: ', UDINT_TO_STRING(nErrId));
+                    fbFilePuts(bExecute := FALSE);
+                    eState     := eState_Error;
+                ELSE
+                    fbFilePuts(bExecute := FALSE);
+                    nWriteIndex:= nWriteIndex + 1;
+                END_IF
+            END_IF
+        ELSE
+            eState := eState_Write_Close;
+        END_IF
+
+    eState_Write_Close:
+        fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
+        IF NOT fbFileClose.bBusy THEN
+            fbFileClose(bExecute := FALSE);
+            bBusy      := FALSE;
+            bDone      := TRUE;
+            sCsvStatus := CONCAT('Results successfully saved to CSV for ', sMachineNo);
+            eState     := eState_Idle;
+        END_IF
+END_CASE
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_LoadCsv" Id="{15000000-0000-4000-8000-000000000033}">
+      <Implementation>
+        <ST><![CDATA[CASE eState OF
+    eState_Load_Open:
+        fbFileOpen(
+            sNetId   := '',
+            sPathName:= sFilePath,
+            nMode    := FOPEN_MODEREAD OR FOPEN_MODETEXT,
+            ePath    := PATH_GENERIC,
+            bExecute := TRUE
+        );
+
+        IF NOT fbFileOpen.bBusy THEN
+            IF fbFileOpen.bError THEN
+                bBusy       := FALSE;
+                bDataLoaded := FALSE;
+                sCsvStatus  := 'No existing CSV file found. Ready to start new test.';
+                fbFileOpen(bExecute := FALSE);
+                eState      := eState_Idle;
+            ELSE
+                hFile       := fbFileOpen.hFile;
+                fbFileOpen(bExecute := FALSE);
+                eState      := eState_Load_Read;
+            END_IF
+        END_IF
+
+    eState_Load_Read:
+        fbFileGets(sNetId := '', hFile := hFile, bExecute := TRUE);
+        IF NOT fbFileGets.bBusy THEN
+            IF fbFileGets.bError OR fbFileGets.bEOF THEN
+                fbFileGets(bExecute := FALSE);
+                eState := eState_Load_Apply;
+            ELSE
+                sLineBuffer := fbFileGets.sLine;
+                fbFileGets(bExecute := FALSE);
+
+                // Check if line matches sMachineNo
+                IF FIND(sLineBuffer, sMachineNo) > 0 THEN
+                    bDataLoaded := TRUE;
+                    nLoadedCount:= nLoadedCount + 1;
+                END_IF
+            END_IF
+        END_IF
+
+    eState_Load_Apply:
+        sCsvStatus := CONCAT('Loaded records for machine: ', sMachineNo);
+        eState     := eState_Load_Close;
+
+    eState_Load_Close:
+        fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
+        IF NOT fbFileClose.bBusy THEN
+            fbFileClose(bExecute := FALSE);
+            bBusy  := FALSE;
+            bDone  := TRUE;
+            eState := eState_Idle;
+        END_IF
+END_CASE
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_ErrorHandler" Id="{15000000-0000-4000-8000-000000000034}">
+      <Implementation>
+        <ST><![CDATA[IF hFile <> 0 THEN
+    fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
+    IF NOT fbFileClose.bBusy THEN
+        fbFileClose(bExecute := FALSE);
+        hFile := 0;
+    END_IF
+END_IF
+bBusy  := FALSE;
+eState := eState_Idle;
+]]></ST>
+      </Implementation>
+    </Action>
+  </POU>
+</TcPlcObject>

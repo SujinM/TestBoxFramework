@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_HmiLogin" Id="{15000000-0000-4000-8000-000000000081}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_HmiLogin
+// ============================================================================
+// HMI Login & Test Initialization Session Manager
+// Supports:
+// 1. Starting a brand new test session (Initializes sequence).
+// 2. Loading a previous test session (Scans CSV, populates tool dropdown, resumes).
+// 3. User logout and session reset.
+// ============================================================================
+VAR_INPUT
+    sFilePath           : STRING(255) := 'C:\TestReports\TestReport.csv';
+END_VAR
+VAR_OUTPUT
+    bLoggedIn           : BOOL;                        // TRUE when authenticated & test active
+    bBusyScanning       : BOOL;                        // TRUE during CSV file scan
+    sLoginStatus        : STRING(255);                 // Human-readable status message
+END_VAR
+VAR_IN_OUT
+    stLogin             : ST_HmiLogin;                 // Structured interface for HMI binding
+END_VAR
+VAR
+    rtStart             : R_TRIG;
+    rtRefresh           : R_TRIG;
+    rtLogout            : R_TRIG;
+
+    bOldOptNew          : BOOL := TRUE;
+    bOldOptLoad         : BOOL := FALSE;
+
+    // File Scanner Function Blocks (from Tc2_System)
+    fbFileOpen          : FB_FileOpen;
+    fbFileGets          : FB_FileGets;
+    fbFileClose         : FB_FileClose;
+    hFile               : UINT;
+
+    eScanState : (
+        eScan_Idle := 0,
+        eScan_Open,
+        eScan_Read,
+        eScan_Close,
+        eScan_Error
+    ) := eScan_Idle;
+
+    sLineBuffer         : STRING(500);
+    sRest               : STRING(500);
+    sExtractedTool      : STRING(50);
+    nComma1             : INT;
+    nComma2             : INT;
+    i                   : UDINT;
+    bFound              : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ── 1. Checkbox Mutual Exclusivity & Dropdown Sync ──────────────────────────
+ACT_CheckboxHandling();
+
+// ── 2. CSV Tool List Scanner ────────────────────────────────────────────────
+ACT_ScanToolList();
+
+// ── 3. Login & Start Test Execution ─────────────────────────────────────────
+ACT_LoginValidation();
+
+// ── 4. User Logout & Session Reset ──────────────────────────────────────────
+ACT_Logout();
+
+// ── 5. Mirror Status to Output Structure ────────────────────────────────────
+ACT_DataMirror();
+]]></ST>
+    </Implementation>
+    <Action Name="ACT_CheckboxHandling" Id="{15000000-0000-4000-8000-000000000082}">
+      <Implementation>
+        <ST><![CDATA[IF stLogin.bOptStartNewTest AND NOT bOldOptNew THEN
+    stLogin.bOptLoadPreviousTest := FALSE;
+ELSIF stLogin.bOptLoadPreviousTest AND NOT bOldOptLoad THEN
+    stLogin.bOptStartNewTest := FALSE;
+    IF (stLogin.nPreviousToolCount = 0) AND (eScanState = eScan_Idle) THEN
+        eScanState := eScan_Open;
+    END_IF
+END_IF
+
+IF NOT stLogin.bOptStartNewTest AND NOT stLogin.bOptLoadPreviousTest THEN
+    stLogin.bOptStartNewTest := TRUE;
+END_IF
+
+bOldOptNew  := stLogin.bOptStartNewTest;
+bOldOptLoad := stLogin.bOptLoadPreviousTest;
+
+IF stLogin.bOptLoadPreviousTest THEN
+    IF stLogin.nSelectedToolIndex < 1 THEN
+        stLogin.nSelectedToolIndex := 1;
+    ELSIF (stLogin.nPreviousToolCount > 0) AND (stLogin.nSelectedToolIndex > UDINT_TO_INT(stLogin.nPreviousToolCount)) THEN
+        stLogin.nSelectedToolIndex := UDINT_TO_INT(stLogin.nPreviousToolCount);
+    END_IF
+
+    IF (stLogin.nPreviousToolCount > 0) AND (stLogin.nSelectedToolIndex >= 1) THEN
+        stLogin.sSelectedToolNumber := stLogin.aPreviousToolList[stLogin.nSelectedToolIndex];
+        stLogin.sToolNumber         := stLogin.sSelectedToolNumber;
+    END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_ScanToolList" Id="{15000000-0000-4000-8000-000000000083}">
+      <Implementation>
+        <ST><![CDATA[rtRefresh(CLK := stLogin.xBtnRefreshToolList);
+IF stLogin.xBtnRefreshToolList THEN
+    stLogin.xBtnRefreshToolList := FALSE;
+END_IF
+
+IF rtRefresh.Q AND (eScanState = eScan_Idle) THEN
+    eScanState := eScan_Open;
+END_IF
+
+CASE eScanState OF
+    eScan_Idle:
+        bBusyScanning := FALSE;
+
+    eScan_Open:
+        bBusyScanning := TRUE;
+        fbFileOpen(
+            sNetId   := '',
+            sPathName:= sFilePath,
+            nMode    := FOPEN_MODEREAD OR FOPEN_MODETEXT,
+            ePath    := PATH_GENERIC,
+            bExecute := TRUE
+        );
+
+        IF NOT fbFileOpen.bBusy THEN
+            IF fbFileOpen.bError THEN
+                fbFileOpen(bExecute := FALSE);
+                eScanState := eScan_Idle;
+            ELSE
+                hFile      := fbFileOpen.hFile;
+                fbFileOpen(bExecute := FALSE);
+                stLogin.nPreviousToolCount := 0;
+                FOR i := 1 TO 50 DO
+                    stLogin.aPreviousToolList[i] := '';
+                END_FOR
+                eScanState := eScan_Read;
+            END_IF
+        END_IF
+
+    eScan_Read:
+        fbFileGets(sNetId := '', hFile := hFile, bExecute := TRUE);
+        IF NOT fbFileGets.bBusy THEN
+            IF fbFileGets.bError OR fbFileGets.bEOF THEN
+                fbFileGets(bExecute := FALSE);
+                eScanState := eScan_Close;
+            ELSE
+                sLineBuffer := fbFileGets.sLine;
+                fbFileGets(bExecute := FALSE);
+
+                nComma1 := FIND(sLineBuffer, ',');
+                IF nComma1 > 0 THEN
+                    sRest   := RIGHT(sLineBuffer, LEN(sLineBuffer) - nComma1);
+                    nComma2 := FIND(sRest, ',');
+                    IF nComma2 > 1 THEN
+                        sExtractedTool := LEFT(sRest, nComma2 - 1);
+
+                        IF (sExtractedTool <> '') AND (sExtractedTool <> 'MachineNo') AND (FIND(sExtractedTool, 'Machine') = 0) THEN
+                            bFound := FALSE;
+                            FOR i := 1 TO stLogin.nPreviousToolCount DO
+                                IF stLogin.aPreviousToolList[i] = sExtractedTool THEN
+                                    bFound := TRUE;
+                                    EXIT;
+                                END_IF
+                            END_FOR
+
+                            IF NOT bFound AND (stLogin.nPreviousToolCount < 50) THEN
+                                stLogin.nPreviousToolCount := stLogin.nPreviousToolCount + 1;
+                                stLogin.aPreviousToolList[stLogin.nPreviousToolCount] := sExtractedTool;
+                            END_IF
+                        END_IF
+                    END_IF
+                END_IF
+            END_IF
+        END_IF
+
+    eScan_Close:
+        fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
+        IF NOT fbFileClose.bBusy THEN
+            fbFileClose(bExecute := FALSE);
+            bBusyScanning := FALSE;
+            IF stLogin.nPreviousToolCount > 0 THEN
+                stLogin.nSelectedToolIndex  := 1;
+                stLogin.sSelectedToolNumber := stLogin.aPreviousToolList[1];
+                IF stLogin.bOptLoadPreviousTest THEN
+                    stLogin.sToolNumber := stLogin.sSelectedToolNumber;
+                END_IF
+            END_IF
+            eScanState := eScan_Idle;
+        END_IF
+
+    eScan_Error:
+        IF hFile <> 0 THEN
+            fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
+            IF NOT fbFileClose.bBusy THEN
+                fbFileClose(bExecute := FALSE);
+                hFile := 0;
+            END_IF
+        END_IF
+        bBusyScanning := FALSE;
+        eScanState    := eScan_Idle;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_LoginValidation" Id="{15000000-0000-4000-8000-000000000084}">
+      <Implementation>
+        <ST><![CDATA[rtStart(CLK := stLogin.xBtnLoginStart);
+IF stLogin.xBtnLoginStart THEN
+    stLogin.xBtnLoginStart := FALSE;
+END_IF
+
+IF rtStart.Q AND NOT bLoggedIn THEN
+    IF LEN(stLogin.sUserName) = 0 THEN
+        sLoginStatus := 'ERROR: Please enter your Username before starting.';
+        RETURN;
+    END_IF
+
+    IF LEN(stLogin.sToolNumber) = 0 THEN
+        sLoginStatus := 'ERROR: Please enter or select a Tool Number.';
+        RETURN;
+    END_IF
+
+    bLoggedIn    := TRUE;
+    sLoginStatus := CONCAT('Session initialized for Tool: ', stLogin.sToolNumber);
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_Logout" Id="{15000000-0000-4000-8000-000000000085}">
+      <Implementation>
+        <ST><![CDATA[rtLogout(CLK := stLogin.xBtnLogout);
+IF stLogin.xBtnLogout THEN
+    stLogin.xBtnLogout := FALSE;
+END_IF
+
+IF rtLogout.Q AND bLoggedIn THEN
+    bLoggedIn    := FALSE;
+    sLoginStatus := 'Logged out. Please enter username and select test mode to begin.';
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_DataMirror" Id="{15000000-0000-4000-8000-000000000086}">
+      <Implementation>
+        <ST><![CDATA[stLogin.bLoggedIn     := bLoggedIn;
+stLogin.bBusyScanning := bBusyScanning;
+stLogin.sLoginStatus  := sLoginStatus;
+]]></ST>
+      </Implementation>
+    </Action>
+  </POU>
+</TcPlcObject>

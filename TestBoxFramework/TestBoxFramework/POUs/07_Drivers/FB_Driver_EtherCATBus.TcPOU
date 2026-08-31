@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_Driver_EtherCATBus" Id="{15000000-0000-4000-8000-000000000090}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_Driver_EtherCATBus
+// ============================================================================
+// Continuous Live EtherCAT Bus & Terminal Health Diagnostic Supervisor
+// Monitors master DevState, expected vs actual slave counts, and terminal states.
+// ============================================================================
+VAR_INPUT
+    nDevState           : UINT := 0;      // E-Bus Device State (%I*)
+    nActualSlaveCount   : UINT := 0;      // Actual slaves found (%I*)
+    nExpectedSlaveCount : UINT := 32;     // Expected number of slaves
+    nCount              : UDINT := 32;    // Number of configured terminals in aTerminals
+END_VAR
+VAR_OUTPUT
+    xBusHealthy         : BOOL := TRUE;   // TRUE when DevState=0, slave count matches, all terminals OP
+    xDevStateOk         : BOOL;           // TRUE when DevState = 0 (Normal)
+    xSlaveCountOk       : BOOL;           // TRUE when Actual = Expected
+    xAllTerminalsInOp   : BOOL;           // TRUE when all monitored terminals are in state 8 (OP)
+    nTerminalsInOpCount : UDINT;
+    nTerminalsFaultCount: UDINT;
+    sBusStatus          : STRING(255);
+END_VAR
+VAR_IN_OUT
+    aTerminals : ARRAY[*] OF ST_TerminalCheck;
+END_VAR
+VAR
+    i      : DINT;
+    nLower : DINT;
+    nUpper : DINT;
+    nLimit : DINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[xDevStateOk       := (nDevState = 0);
+xSlaveCountOk     := (nActualSlaveCount = nExpectedSlaveCount);
+xAllTerminalsInOp := TRUE;
+
+nTerminalsInOpCount  := 0;
+nTerminalsFaultCount := 0;
+
+nLower := LOWER_BOUND(aTerminals, 1);
+nUpper := UPPER_BOUND(aTerminals, 1);
+
+IF (nCount > 0) THEN
+    nLimit := MIN(nUpper, nLower + UDINT_TO_DINT(nCount) - 1);
+ELSE
+    nLimit := nUpper;
+END_IF
+
+FOR i := nLower TO nLimit DO
+    aTerminals[i].eActualState := UINT_TO_INT(aTerminals[i].nActualState AND 16#0F);
+    aTerminals[i].bStateOk     := (aTerminals[i].eActualState = E_SlaveStates.OP);
+    aTerminals[i].bCommOk      := aTerminals[i].bStateOk;
+
+    IF aTerminals[i].bStateOk THEN
+        nTerminalsInOpCount := nTerminalsInOpCount + 1;
+    ELSE
+        xAllTerminalsInOp    := FALSE;
+        nTerminalsFaultCount := nTerminalsFaultCount + 1;
+    END_IF
+END_FOR
+
+xBusHealthy := xDevStateOk AND xSlaveCountOk AND xAllTerminalsInOp AND (nLimit >= nLower);
+
+IF xBusHealthy THEN
+    sBusStatus := 'EtherCAT Bus Healthy: All terminals in OP state.';
+ELSIF NOT xDevStateOk THEN
+    sBusStatus := CONCAT('EtherCAT Bus Error: Master DevState = ', UINT_TO_STRING(nDevState));
+ELSIF NOT xSlaveCountOk THEN
+    sBusStatus := CONCAT('EtherCAT Slave Count Mismatch: Expected ', CONCAT(UINT_TO_STRING(nExpectedSlaveCount), CONCAT(', Found ', UINT_TO_STRING(nActualSlaveCount))));
+ELSE
+    sBusStatus := CONCAT('EtherCAT Terminal Fault: ', CONCAT(UDINT_TO_STRING(nTerminalsFaultCount), ' terminals not in OP state.'));
+END_IF
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

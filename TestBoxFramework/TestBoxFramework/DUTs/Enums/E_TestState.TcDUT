@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="E_TestState" Id="{11000000-0000-4000-8000-000000000001}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+TYPE E_TestState :
+(
+    eState_Idle         := 0,
+    eState_Init         := 1,
+    eState_Running      := 2,
+    eState_WaitOperator := 3,
+    eState_Evaluate     := 4,
+    eState_Done         := 5,
+    eState_Aborted      := 6,
+    eState_Error        := 7
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

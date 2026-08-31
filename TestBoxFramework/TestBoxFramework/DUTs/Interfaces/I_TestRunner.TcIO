@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <Itf Name="I_TestRunner" Id="{12000000-0000-4000-8000-000000000020}">
+    <Declaration><![CDATA[INTERFACE I_TestRunner
+]]></Declaration>
+    <Method Name="AddResult" Id="{12000000-0000-4000-8000-000000000021}">
+      <Declaration><![CDATA[METHOD AddResult : BOOL
+VAR_INPUT
+    stResult : ST_TestResult;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="ResetSequence" Id="{12000000-0000-4000-8000-000000000022}">
+      <Declaration><![CDATA[METHOD ResetSequence : BOOL
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

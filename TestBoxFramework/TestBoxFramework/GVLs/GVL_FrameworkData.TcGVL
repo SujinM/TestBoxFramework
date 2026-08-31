@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <GVL Name="GVL_FrameworkData" Id="{14000000-0000-4000-8000-000000000002}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+    aTestReport    : ARRAY[1..GVL_FrameworkConfig.cMaxTestResults] OF ST_TestResult;
+    nReportCount   : UDINT;
+    eOverallResult : E_TestResult := E_TestResult.eResult_None;
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

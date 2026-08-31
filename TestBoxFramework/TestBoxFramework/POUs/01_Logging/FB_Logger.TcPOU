@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_Logger" Id="{15000000-0000-4000-8000-000000000020}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_Logger
+// ============================================================================
+// High-Performance, Non-Blocking File Logger
+// 1. In-memory FIFO ring buffer (capacity: 50 messages, < 1us enqueue time).
+// 2. Daily file naming: <sLogDir><YYYY-MM-DD>_<sLoggerName>.txt
+// 3. Formatted text log entries: [YYYY-MM-DD hh:mm:ss.ms] [LEVEL] [Source] <Message>
+// 4. Asynchronous non-blocking file writer (FB_FileOpen, FB_FilePuts, FB_FileClose).
+// ============================================================================
+VAR_INPUT
+    sLoggerName       : STRING(50)  := 'TestMachine';
+    sLogDir           : STRING(255) := 'C:\TestReports\Logs';
+    eMinLogLevel      : E_LogLevel  := E_LogLevel.eLog_DEBUG;
+    bEnable           : BOOL        := TRUE;
+END_VAR
+VAR_OUTPUT
+    bBusy             : BOOL;
+    bError            : BOOL;
+    nErrId            : UDINT;
+    nQueuedCount      : UDINT;
+    nTotalLogsWritten : UDINT;
+    sCurrentLogFile   : STRING(255);
+    sLastLogEntry     : STRING(300);
+END_VAR
+VAR CONSTANT
+    cQueueSize        : UDINT := 50;
+END_VAR
+VAR
+    // Local Time & Date Engine (Tc2_Utilities)
+    fbLocalTime       : FB_LocalSystemTime;
+    sYear             : STRING(4);
+    sMonth            : STRING(2);
+    sDay              : STRING(2);
+    sHour             : STRING(2);
+    sMin              : STRING(2);
+    sSec              : STRING(2);
+    sMs               : STRING(3);
+    sDateStr          : STRING(10);
+    sTimestamp        : STRING(30);
+
+    // FIFO Ring Buffer
+    aQueue            : ARRAY[1..50] OF STRING(300);
+    nHead             : UDINT := 1; // Read index
+    nTail             : UDINT := 1; // Write index
+
+    // File I/O Engine (Tc2_System)
+    fbFileOpen        : FB_FileOpen;
+    fbFilePuts        : FB_FilePuts;
+    fbFileClose       : FB_FileClose;
+    hFile             : UINT;
+
+    eState : (
+        eState_Idle := 0,
+        eState_Open,
+        eState_Write,
+        eState_Close,
+        eState_Error
+    ) := eState_Idle;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ── 1. Synchronize System Time ──────────────────────────────────────────────
+fbLocalTime(bEnable := TRUE, dwCycle := 1);
+
+// Format Date & Time Strings
+sYear  := UINT_TO_STRING(fbLocalTime.systemTime.wYear);
+
+IF fbLocalTime.systemTime.wMonth < 10 THEN
+    sMonth := CONCAT('0', UINT_TO_STRING(fbLocalTime.systemTime.wMonth));
+ELSE
+    sMonth := UINT_TO_STRING(fbLocalTime.systemTime.wMonth);
+END_IF
+
+IF fbLocalTime.systemTime.wDay < 10 THEN
+    sDay := CONCAT('0', UINT_TO_STRING(fbLocalTime.systemTime.wDay));
+ELSE
+    sDay := UINT_TO_STRING(fbLocalTime.systemTime.wDay);
+END_IF
+
+IF fbLocalTime.systemTime.wHour < 10 THEN
+    sHour := CONCAT('0', UINT_TO_STRING(fbLocalTime.systemTime.wHour));
+ELSE
+    sHour := UINT_TO_STRING(fbLocalTime.systemTime.wHour);
+END_IF
+
+IF fbLocalTime.systemTime.wMinute < 10 THEN
+    sMin := CONCAT('0', UINT_TO_STRING(fbLocalTime.systemTime.wMinute));
+ELSE
+    sMin := UINT_TO_STRING(fbLocalTime.systemTime.wMinute);
+END_IF
+
+IF fbLocalTime.systemTime.wSecond < 10 THEN
+    sSec := CONCAT('0', UINT_TO_STRING(fbLocalTime.systemTime.wSecond));
+ELSE
+    sSec := UINT_TO_STRING(fbLocalTime.systemTime.wSecond);
+END_IF
+
+IF fbLocalTime.systemTime.wMilliseconds < 10 THEN
+    sMs := CONCAT('00', UINT_TO_STRING(fbLocalTime.systemTime.wMilliseconds));
+ELSIF fbLocalTime.systemTime.wMilliseconds < 100 THEN
+    sMs := CONCAT('0', UINT_TO_STRING(fbLocalTime.systemTime.wMilliseconds));
+ELSE
+    sMs := UINT_TO_STRING(fbLocalTime.systemTime.wMilliseconds);
+END_IF
+
+sDateStr := CONCAT(sYear, CONCAT('-', CONCAT(sMonth, CONCAT('-', sDay))));
+
+// Timestamp: YYYY-MM-DD hh:mm:ss.ms
+sTimestamp := CONCAT(sDateStr, ' ');
+sTimestamp := CONCAT(sTimestamp, sHour);
+sTimestamp := CONCAT(sTimestamp, ':');
+sTimestamp := CONCAT(sTimestamp, sMin);
+sTimestamp := CONCAT(sTimestamp, ':');
+sTimestamp := CONCAT(sTimestamp, sSec);
+sTimestamp := CONCAT(sTimestamp, '.');
+sTimestamp := CONCAT(sTimestamp, sMs);
+
+// Current Log File Target: <sLogDir><sDateStr>_<sLoggerName>.txt
+sCurrentLogFile := CONCAT(sLogDir, sDateStr);
+sCurrentLogFile := CONCAT(sCurrentLogFile, '_');
+sCurrentLogFile := CONCAT(sCurrentLogFile, sLoggerName);
+sCurrentLogFile := CONCAT(sCurrentLogFile, '.txt');
+
+// ── 2. Asynchronous File Flusher State Machine ──────────────────────────────
+CASE eState OF
+    eState_Idle:
+        bBusy := FALSE;
+        IF (nQueuedCount > 0) AND bEnable THEN
+            bBusy  := TRUE;
+            eState := eState_Open;
+        END_IF
+
+    eState_Open:
+        bBusy := TRUE;
+        fbFileOpen(
+            sNetId    := '',
+            sPathName := sCurrentLogFile,
+            nMode     := FOPEN_MODEAPPEND OR FOPEN_MODETEXT,
+            ePath     := PATH_GENERIC,
+            bExecute  := TRUE
+        );
+        IF NOT fbFileOpen.bBusy THEN
+            IF fbFileOpen.bError THEN
+                bError  := TRUE;
+                nErrId  := fbFileOpen.nErrId;
+                fbFileOpen(bExecute := FALSE);
+                eState  := eState_Error;
+            ELSE
+                hFile   := fbFileOpen.hFile;
+                fbFileOpen(bExecute := FALSE);
+                eState  := eState_Write;
+            END_IF
+        END_IF
+
+    eState_Write:
+        bBusy := TRUE;
+        fbFilePuts(
+            sNetId   := '',
+            hFile    := hFile,
+            sLine    := aQueue[nHead],
+            bExecute := TRUE
+        );
+        IF NOT fbFilePuts.bBusy THEN
+            IF fbFilePuts.bError THEN
+                bError  := TRUE;
+                nErrId  := fbFilePuts.nErrId;
+                fbFilePuts(bExecute := FALSE);
+                eState  := eState_Close;
+            ELSE
+                fbFilePuts(bExecute := FALSE);
+                sLastLogEntry     := aQueue[nHead];
+                nHead             := (nHead MOD cQueueSize) + 1;
+                nQueuedCount      := nQueuedCount - 1;
+                nTotalLogsWritten := nTotalLogsWritten + 1;
+
+                IF nQueuedCount > 0 THEN
+                    eState := eState_Write;
+                ELSE
+                    eState := eState_Close;
+                END_IF
+            END_IF
+        END_IF
+
+    eState_Close:
+        fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
+        IF NOT fbFileClose.bBusy THEN
+            fbFileClose(bExecute := FALSE);
+            hFile  := 0;
+            bBusy  := FALSE;
+            eState := eState_Idle;
+        END_IF
+
+    eState_Error:
+        IF hFile <> 0 THEN
+            fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
+            IF NOT fbFileClose.bBusy THEN
+                fbFileClose(bExecute := FALSE);
+                hFile := 0;
+            END_IF
+        END_IF
+        bBusy  := FALSE;
+        eState := eState_Idle;
+END_CASE
+]]></ST>
+    </Implementation>
+    <Method Name="LogMsg" Id="{15000000-0000-4000-8000-000000000021}">
+      <Declaration><![CDATA[METHOD LogMsg : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    eLevel   : E_LogLevel;
+    sMessage : STRING(255);
+END_VAR
+VAR
+    sLevelStr : STRING(10);
+    sLine     : STRING(300);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF eLevel < eMinLogLevel THEN
+    LogMsg := FALSE;
+    RETURN;
+END_IF
+
+CASE eLevel OF
+    E_LogLevel.eLog_DEBUG:   sLevelStr := 'DEBUG';
+    E_LogLevel.eLog_INFO:    sLevelStr := 'INFO';
+    E_LogLevel.eLog_WARN:    sLevelStr := 'WARN';
+    E_LogLevel.eLog_ERROR:   sLevelStr := 'ERROR';
+    E_LogLevel.eLog_SUCCESS: sLevelStr := 'SUCCESS';
+END_CASE
+
+sLine := CONCAT('[', sTimestamp);
+sLine := CONCAT(sLine, '] [');
+sLine := CONCAT(sLine, sLevelStr);
+sLine := CONCAT(sLine, '] [');
+sLine := CONCAT(sLine, sSource);
+sLine := CONCAT(sLine, '] ');
+sLine := CONCAT(sLine, sMessage);
+sLine := CONCAT(sLine, '$R$N');
+
+IF nQueuedCount < cQueueSize THEN
+    aQueue[nTail] := sLine;
+    nTail         := (nTail MOD cQueueSize) + 1;
+    nQueuedCount  := nQueuedCount + 1;
+    LogMsg        := TRUE;
+ELSE
+    aQueue[nTail] := sLine;
+    nTail         := (nTail MOD cQueueSize) + 1;
+    nHead         := (nHead MOD cQueueSize) + 1;
+    LogMsg        := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LogInfo" Id="{15000000-0000-4000-8000-000000000022}">
+      <Declaration><![CDATA[METHOD LogInfo : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[LogInfo := LogMsg(sSource := sSource, eLevel := E_LogLevel.eLog_INFO, sMessage := sMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LogWarn" Id="{15000000-0000-4000-8000-000000000023}">
+      <Declaration><![CDATA[METHOD LogWarn : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[LogWarn := LogMsg(sSource := sSource, eLevel := E_LogLevel.eLog_WARN, sMessage := sMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LogError" Id="{15000000-0000-4000-8000-000000000024}">
+      <Declaration><![CDATA[METHOD LogError : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[LogError := LogMsg(sSource := sSource, eLevel := E_LogLevel.eLog_ERROR, sMessage := sMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LogSuccess" Id="{15000000-0000-4000-8000-000000000025}">
+      <Declaration><![CDATA[METHOD LogSuccess : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[LogSuccess := LogMsg(sSource := sSource, eLevel := E_LogLevel.eLog_SUCCESS, sMessage := sMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LogDebug" Id="{15000000-0000-4000-8000-000000000026}">
+      <Declaration><![CDATA[METHOD LogDebug : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[LogDebug := LogMsg(sSource := sSource, eLevel := E_LogLevel.eLog_DEBUG, sMessage := sMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

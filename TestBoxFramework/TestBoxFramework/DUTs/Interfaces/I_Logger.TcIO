@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <Itf Name="I_Logger" Id="{12000000-0000-4000-8000-000000000010}">
+    <Declaration><![CDATA[INTERFACE I_Logger
+]]></Declaration>
+    <Method Name="LogMsg" Id="{12000000-0000-4000-8000-000000000011}">
+      <Declaration><![CDATA[METHOD LogMsg : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    eLevel   : E_LogLevel;
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="LogInfo" Id="{12000000-0000-4000-8000-000000000012}">
+      <Declaration><![CDATA[METHOD LogInfo : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="LogWarn" Id="{12000000-0000-4000-8000-000000000013}">
+      <Declaration><![CDATA[METHOD LogWarn : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="LogError" Id="{12000000-0000-4000-8000-000000000014}">
+      <Declaration><![CDATA[METHOD LogError : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="LogSuccess" Id="{12000000-0000-4000-8000-000000000015}">
+      <Declaration><![CDATA[METHOD LogSuccess : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="LogDebug" Id="{12000000-0000-4000-8000-000000000016}">
+      <Declaration><![CDATA[METHOD LogDebug : BOOL
+VAR_INPUT
+    sSource  : STRING(50);
+    sMessage : STRING(255);
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

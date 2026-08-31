@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <GVL Name="GVL_FrameworkConfig" Id="{14000000-0000-4000-8000-000000000001}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'parameterlist'}
+VAR_GLOBAL CONSTANT
+    cMaxTerminals       : UDINT := 64;
+    cMaxTestResults     : UDINT := 32;
+    cDefaultQueueSize   : UDINT := 50;
+    cDefaultTimeout     : TIME  := T#60S;
+    cDefaultDoorTimeout : TIME  := T#45S;
+    cDefaultBaseDir     : STRING(255) := 'C:\TestReports';
+    cDefaultLogsDir     : STRING(255) := 'C:\TestReports\Logs';
+    cDefaultCsvPath     : STRING(255) := 'C:\TestReports\TestReport.csv';
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

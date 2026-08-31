@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_Ramp" Id="{15000000-0000-4000-8000-000000000060}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_Ramp
+// ============================================================================
+// Linear Slew-Rate / Ramp Generator for Speed/Analog/Setpoint Control
+// ============================================================================
+VAR_INPUT
+    I_bEnable            : BOOL := TRUE;
+    I_fTargetValue       : REAL := 0.0;
+    I_fRampRising_Value  : REAL := 800.0;  // Slew rate when accelerating (% / s)
+    I_fRampFalling_Value : REAL := 1000.0; // Slew rate when decelerating (% / s)
+    I_tTaskCycleTime     : TIME := T#10MS; // Task cycle time
+END_VAR
+VAR_OUTPUT
+    Q_fActSetValue       : REAL := 0.0;    // Current ramped setpoint (0.0 .. 100.0)
+    Q_bBusy              : BOOL;           // TRUE while ramping toward target
+    Q_bTargetReached     : BOOL;           // TRUE when actual value equals target
+END_VAR
+VAR
+    fCycleSec : REAL;
+    fStep     : REAL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT I_bEnable THEN
+    Q_fActSetValue   := 0.0;
+    Q_bBusy          := FALSE;
+    Q_bTargetReached := (I_fTargetValue <= 0.0);
+    RETURN;
+END_IF
+
+// Determine cycle time in seconds (default 10ms = 0.010s)
+IF I_tTaskCycleTime > T#0S THEN
+    fCycleSec := TIME_TO_REAL(I_tTaskCycleTime) / 1000.0;
+ELSE
+    fCycleSec := 0.010;
+END_IF
+
+// Accelerating (Rising)
+IF I_fTargetValue > Q_fActSetValue THEN
+    IF I_fRampRising_Value <= 0.0 THEN
+        Q_fActSetValue := I_fTargetValue;
+    ELSE
+        fStep          := I_fRampRising_Value * fCycleSec;
+        Q_fActSetValue := MIN(I_fTargetValue, Q_fActSetValue + fStep);
+    END_IF
+
+// Decelerating (Falling)
+ELSIF I_fTargetValue < Q_fActSetValue THEN
+    IF I_fRampFalling_Value <= 0.0 THEN
+        Q_fActSetValue := I_fTargetValue;
+    ELSE
+        fStep          := I_fRampFalling_Value * fCycleSec;
+        Q_fActSetValue := MAX(I_fTargetValue, Q_fActSetValue - fStep);
+    END_IF
+END_IF
+
+// Clamp output between 0.0 and 100.0
+IF Q_fActSetValue < 0.0 THEN
+    Q_fActSetValue := 0.0;
+ELSIF Q_fActSetValue > 100.0 THEN
+    Q_fActSetValue := 100.0;
+END_IF
+
+// Status flags
+Q_bTargetReached := (ABS(Q_fActSetValue - I_fTargetValue) < 0.05);
+Q_bBusy          := NOT Q_bTargetReached;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

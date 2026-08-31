@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="E_InitState" Id="{11000000-0000-4000-8000-000000000004}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+TYPE E_InitState :
+(
+    eInit_Idle            := 0,
+    eInit_CreateBaseDir   := 1,
+    eInit_CreateLogsDir   := 2,
+    eInit_CheckCsvFile    := 3,
+    eInit_CreateCsvHeader := 4,
+    eInit_ScanDatabase    := 5,
+    eInit_CloseFile       := 6,
+    eInit_Done            := 7,
+    eInit_Error           := 8
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

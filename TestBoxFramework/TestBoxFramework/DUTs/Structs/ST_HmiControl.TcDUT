@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="ST_HmiControl" Id="{13000000-0000-4000-8000-000000000007}">
+    <Declaration><![CDATA[TYPE ST_HmiControl :
+STRUCT
+    // ── Machine / Test Identification ───────────────────────────────────────
+    sMachineNo              : STRING(50)  := 'TEST-2026-001'; // Test Number / Machine Number (Lookup Key)
+    sUserName               : STRING(50)  := 'Operator_1';   // Inspector / Operator Username
+    sReportFilePath         : STRING(255) := 'C:\TestReports\TestReport.csv'; // CSV report file path
+
+    // ── Operator Controls (Inputs from HMI) ─────────────────────────────────
+    xBtnStartAll            : BOOL; // Start entire sequence from Step 1
+    xBtnStartActive         : BOOL; // Run currently selected step
+    xBtnAbort               : BOOL; // Abort active test
+    xBtnReset               : BOOL; // Reset results and sequence
+    xBtnLoadData            : BOOL; // Button: Open/Load status from CSV by Test/Machine Number
+    xBtnSaveCsv             : BOOL; // Button: Write/Append results to CSV
+    xBtnOperatorAck         : BOOL; // Operator confirmation / dialog ack
+
+    // ── Status & Feedback (Outputs to HMI) ──────────────────────────────────
+    sActiveStepName         : STRING(60);  // e.g. '01 - IO Terminal Test'
+    sStepInstruction        : STRING(255); // Guidance text for operator
+    sLastResultMessage      : STRING(255); // Result details from last executed test
+    nActiveCategoryId       : UDINT;
+    eActiveResult           : E_TestResult;
+    eOverallResult          : E_TestResult;
+    xTestRunning            : BOOL;
+    xStepBlocked            : BOOL;        // TRUE if trying to run step before prerequisite passes
+    xBusHealthy             : BOOL;
+    nPassCount              : UDINT;
+    nFailCount              : UDINT;
+    tElapsed                : TIME;
+    sElapsedFormatted       : STRING(20);  // Formatted duration string e.g. '00:12.4s'
+
+    // ── Progress Percentages (0.0 .. 100.0%) ────────────────────────────────
+    rStepProgress           : REAL;        // Progress of active step (0.0% to 100.0%)
+    rOverallProgress        : REAL;        // Progress of overall test sequence (0.0% to 100.0%)
+    sStepProgressFormatted  : STRING(10);  // e.g. '45%' or '100%'
+    sOverallProgressFormatted : STRING(10);// e.g. '50%' or '100%'
+
+    // ── Machine Test Status from CSV ────────────────────────────────────────
+    bDataLoaded             : BOOL;        // TRUE if existing records for this machine were loaded
+    bCsvBusy                : BOOL;
+    bCsvDone                : BOOL;
+    bCsvError               : BOOL;
+    sCsvStatus              : STRING(255); // Feedback e.g. 'Loaded Machine TEST-001: Step 1 PASSED'
+    sLastReportTimestamp    : STRING(30);  // 'YYYY-MM-DD hh:mm:ss'
+
+    // ── Sub-Structures ──────────────────────────────────────────────────────
+    Popup                   : ST_HmiPopup; // Operator confirmation / prompt dialog
+    Login                   : ST_HmiLogin; // Operator authentication & tool selection session
+
+    // ── Diagnostics ─────────────────────────────────────────────────────────
+    nBusFaultCount          : UDINT;
+    sBusFaultDetails        : STRING(1000);
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_RangeCheck" Id="{15000000-0000-4000-8000-000000000064}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_RangeCheck
+// ============================================================================
+// Analog Value Range & Tolerance Verification Block.
+// ============================================================================
+VAR_INPUT
+    fActual     : REAL;           // Measured process value
+    fNominal    : REAL;           // Expected nominal setpoint
+    fTolerance  : REAL := 5.0;    // Allowed tolerance (+/- value or %)
+    bIsPercent  : BOOL := FALSE;  // TRUE if tolerance is in percent
+    tStableTime : TIME := T#500MS;// Required time value must remain in band
+END_VAR
+VAR_OUTPUT
+    bInRange    : BOOL;           // Instantaneous in-range status
+    bStableOk   : BOOL;           // TRUE after value stays in range for tStableTime
+    fDelta      : REAL;           // Absolute difference |fActual - fNominal|
+    fLowerLimit : REAL;
+    fUpperLimit : REAL;
+END_VAR
+VAR
+    tonStable   : TON;
+    fTolAbs     : REAL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF bIsPercent THEN
+    fTolAbs := ABS(fNominal * (fTolerance / 100.0));
+ELSE
+    fTolAbs := ABS(fTolerance);
+END_IF
+
+fLowerLimit := fNominal - fTolAbs;
+fUpperLimit := fNominal + fTolAbs;
+fDelta      := ABS(fActual - fNominal);
+
+bInRange := (fActual >= fLowerLimit) AND (fActual <= fUpperLimit);
+
+tonStable(IN := bInRange, PT := tStableTime);
+bStableOk := tonStable.Q;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_HmiPopup" Id="{15000000-0000-4000-8000-000000000070}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_HmiPopup
+// ============================================================================
+// HMI Modal Popup Window Controller
+// Manages popup dialogs for operator verification, confirmation, and alerts.
+// ============================================================================
+VAR_INPUT
+    xShow               : BOOL;                        // Level/Pulse to show popup
+    sTitle              : STRING(80)  := 'Operator Confirmation';
+    sMessage            : STRING(255) := '';
+    sDetail             : STRING(255) := '';
+    eType               : E_PopupType := E_PopupType.ePopup_Confirm;
+    bShowCancel         : BOOL        := FALSE;
+    sOkText             : STRING(30)  := 'CONFIRM / OK';
+    sCancelText         : STRING(30)  := 'CANCEL / ABORT';
+    tTimeout            : TIME        := T#0S;         // T#0S = infinite / no timeout
+    xBtnOk              : BOOL;                        // Button click from HMI
+    xBtnCancel          : BOOL;                        // Button click from HMI
+END_VAR
+VAR_OUTPUT
+    bVisible            : BOOL;                        // Modal popup visibility on HMI
+    bBusy               : BOOL;                        // Waiting for operator response
+    bConfirmed          : BOOL;                        // Pulsed TRUE when operator clicks OK
+    bCancelled          : BOOL;                        // Pulsed TRUE when operator clicks Cancel
+    bTimeoutOccurred    : BOOL;                        // Pulsed TRUE on timeout expiry
+    stPopup             : ST_HmiPopup;                 // Full mirror struct for HMI binding
+END_VAR
+VAR
+    xOldShow            : BOOL;
+    rtOk                : R_TRIG;
+    rtCancel            : R_TRIG;
+    tonTimeout          : TON;
+
+    // Internal state
+    sActiveTitle        : STRING(80);
+    sActiveMessage      : STRING(255);
+    sActiveDetail       : STRING(255);
+    eActiveType         : E_PopupType;
+    bActiveShowCancel   : BOOL;
+    sActiveOkText       : STRING(30);
+    sActiveCancelText   : STRING(30);
+    tActiveTimeout      : TIME;
+
+    nRemainingSec       : UDINT;
+    sSecText            : STRING(10);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ── 1. Evaluate Show Command & Method Triggers ──────────────────────────────
+ACT_TriggerHandling();
+
+// ── 2. Handle Operator Button Clicks (OK / Cancel) ──────────────────────────
+ACT_ButtonHandling();
+
+// ── 3. Timeout Supervisor & Countdown Calculation ───────────────────────────
+ACT_TimeoutSupervisor();
+
+// ── 4. Mirror Diagnostics & State into Output Struct ────────────────────────
+ACT_DataMirror();
+]]></ST>
+    </Implementation>
+    <Action Name="ACT_TriggerHandling" Id="{15000000-0000-4000-8000-000000000071}">
+      <Implementation>
+        <ST><![CDATA[IF xShow AND NOT xOldShow AND NOT bVisible THEN
+    sActiveTitle      := sTitle;
+    sActiveMessage    := sMessage;
+    sActiveDetail     := sDetail;
+    eActiveType       := eType;
+    bActiveShowCancel := bShowCancel;
+    sActiveOkText     := sOkText;
+    sActiveCancelText := sCancelText;
+    tActiveTimeout    := tTimeout;
+
+    bVisible          := TRUE;
+    bBusy             := TRUE;
+    bConfirmed        := FALSE;
+    bCancelled        := FALSE;
+    bTimeoutOccurred  := FALSE;
+END_IF
+xOldShow := xShow;
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_ButtonHandling" Id="{15000000-0000-4000-8000-000000000072}">
+      <Implementation>
+        <ST><![CDATA[rtOk(CLK := xBtnOk OR stPopup.xBtnOk);
+rtCancel(CLK := xBtnCancel OR stPopup.xBtnCancel);
+
+IF stPopup.xBtnOk THEN
+    stPopup.xBtnOk := FALSE;
+END_IF
+IF stPopup.xBtnCancel THEN
+    stPopup.xBtnCancel := FALSE;
+END_IF
+
+bConfirmed := FALSE;
+bCancelled := FALSE;
+
+IF rtOk.Q AND bVisible THEN
+    bConfirmed := TRUE;
+    bVisible   := FALSE;
+    bBusy      := FALSE;
+END_IF
+
+IF rtCancel.Q AND bVisible THEN
+    bCancelled := TRUE;
+    bVisible   := FALSE;
+    bBusy      := FALSE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_TimeoutSupervisor" Id="{15000000-0000-4000-8000-000000000073}">
+      <Implementation>
+        <ST><![CDATA[bTimeoutOccurred := FALSE;
+
+IF bVisible AND (tActiveTimeout > T#0S) THEN
+    tonTimeout(IN := TRUE, PT := tActiveTimeout);
+
+    IF tActiveTimeout > tonTimeout.ET THEN
+        stPopup.tRemaining := tActiveTimeout - tonTimeout.ET;
+        nRemainingSec      := TIME_TO_UDINT(stPopup.tRemaining) / 1000;
+        sSecText           := UDINT_TO_STRING(nRemainingSec);
+        stPopup.sCountdownText := CONCAT(sSecText, ' s remaining');
+    ELSE
+        stPopup.tRemaining     := T#0S;
+        stPopup.sCountdownText := 'Timed out';
+    END_IF
+
+    IF tonTimeout.Q THEN
+        bTimeoutOccurred := TRUE;
+        bVisible         := FALSE;
+        bBusy            := FALSE;
+        tonTimeout(IN := FALSE);
+    END_IF
+ELSE
+    tonTimeout(IN := FALSE);
+    stPopup.tRemaining     := T#0S;
+    stPopup.sCountdownText := '';
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_DataMirror" Id="{15000000-0000-4000-8000-000000000074}">
+      <Implementation>
+        <ST><![CDATA[stPopup.bVisible          := bVisible;
+stPopup.bBusy             := bBusy;
+stPopup.bDone             := NOT bVisible AND (bConfirmed OR bCancelled OR bTimeoutOccurred);
+stPopup.eType             := eActiveType;
+stPopup.sTitle            := sActiveTitle;
+stPopup.sMessage          := sActiveMessage;
+stPopup.sDetail           := sActiveDetail;
+stPopup.sOkButtonText     := sActiveOkText;
+stPopup.sCancelButtonText := sActiveCancelText;
+stPopup.bShowCancelButton := bActiveShowCancel;
+stPopup.bConfirmed        := bConfirmed;
+stPopup.bCancelled        := bCancelled;
+stPopup.bTimeoutOccurred  := bTimeoutOccurred;
+stPopup.tTimeout          := tActiveTimeout;
+]]></ST>
+      </Implementation>
+    </Action>
+    <Method Name="Show" Id="{15000000-0000-4000-8000-000000000075}">
+      <Declaration><![CDATA[METHOD Show : BOOL
+VAR_INPUT
+    sTitleIn       : STRING(80);
+    sMessageIn     : STRING(255);
+    eTypeIn        : E_PopupType := E_PopupType.ePopup_Confirm;
+    tTimeoutIn     : TIME        := T#0S;
+    bShowCancelIn  : BOOL        := FALSE;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[sActiveTitle      := sTitleIn;
+sActiveMessage    := sMessageIn;
+sActiveDetail     := '';
+eActiveType       := eTypeIn;
+bActiveShowCancel := bShowCancelIn;
+sActiveOkText     := 'CONFIRM / OK';
+sActiveCancelText := 'CANCEL / ABORT';
+tActiveTimeout    := tTimeoutIn;
+
+bVisible          := TRUE;
+bBusy             := TRUE;
+bConfirmed        := FALSE;
+bCancelled        := FALSE;
+bTimeoutOccurred  := FALSE;
+
+Show := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ShowConfirm" Id="{15000000-0000-4000-8000-000000000076}">
+      <Declaration><![CDATA[METHOD ShowConfirm : BOOL
+VAR_INPUT
+    sTitleIn   : STRING(80);
+    sMessageIn : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ShowConfirm := Show(
+    sTitleIn      := sTitleIn,
+    sMessageIn    := sMessageIn,
+    eTypeIn       := E_PopupType.ePopup_Confirm,
+    tTimeoutIn    := T#0S,
+    bShowCancelIn := FALSE
+);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ShowWarning" Id="{15000000-0000-4000-8000-000000000077}">
+      <Declaration><![CDATA[METHOD ShowWarning : BOOL
+VAR_INPUT
+    sTitleIn   : STRING(80);
+    sMessageIn : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ShowWarning := Show(
+    sTitleIn      := sTitleIn,
+    sMessageIn    := sMessageIn,
+    eTypeIn       := E_PopupType.ePopup_Warning,
+    tTimeoutIn    := T#0S,
+    bShowCancelIn := TRUE
+);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ShowRetry" Id="{15000000-0000-4000-8000-000000000078}">
+      <Declaration><![CDATA[METHOD ShowRetry : BOOL
+VAR_INPUT
+    sTitleIn   : STRING(80);
+    sMessageIn : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[sActiveTitle      := sTitleIn;
+sActiveMessage    := sMessageIn;
+sActiveDetail     := '';
+eActiveType       := E_PopupType.ePopup_Warning;
+bActiveShowCancel := FALSE;
+sActiveOkText     := 'RETRY';
+sActiveCancelText := 'CANCEL';
+tActiveTimeout    := T#0S;
+
+bVisible          := TRUE;
+bBusy             := TRUE;
+bConfirmed        := FALSE;
+bCancelled        := FALSE;
+bTimeoutOccurred  := FALSE;
+
+ShowRetry := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Close" Id="{15000000-0000-4000-8000-000000000079}">
+      <Declaration><![CDATA[METHOD Close : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bVisible := FALSE;
+bBusy    := FALSE;
+Close    := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{15000000-0000-4000-8000-000000000080}">
+      <Declaration><![CDATA[METHOD Reset : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bVisible         := FALSE;
+bBusy            := FALSE;
+bConfirmed       := FALSE;
+bCancelled       := FALSE;
+bTimeoutOccurred := FALSE;
+tonTimeout(IN := FALSE);
+Reset            := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

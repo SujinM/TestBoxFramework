@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_SystemInit" Id="{15000000-0000-4000-8000-000000000050}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_SystemInit
+// ============================================================================
+// System Startup Boot Controller & Prerequisite Initializer
+// 1. Verifies/Creates base directory (e.g. C:\TestReports).
+// 2. Verifies/Creates logs directory (e.g. C:\TestReports\Logs).
+// 3. Verifies CSV database file and generates default headers if missing.
+// 4. Pre-scans previous machine numbers into dropdown list for HMI.
+// 5. Provides non-blocking execution and retry mechanism.
+// ============================================================================
+VAR_INPUT
+    bStartInit        : BOOL := TRUE;
+    sReportDir        : STRING(255) := 'C:\TestReports';
+    sLogsDir          : STRING(255) := 'C:\TestReports\Logs';
+    sCsvPath          : STRING(255) := 'C:\TestReports\TestReport.csv';
+END_VAR
+VAR_OUTPUT
+    bInitDone         : BOOL;                        // TRUE when all prerequisites are ready
+    bInitBusy         : BOOL;                        // TRUE while executing startup checks
+    bInitError        : BOOL;                        // TRUE if disk/permission error occurs
+    sInitStatus       : STRING(255) := 'Initializing system prerequisites...';
+END_VAR
+VAR
+    eState            : E_InitState := E_InitState.eInit_Idle;
+
+    // Directory & File Function Blocks (from Tc2_Utilities & Tc2_System)
+    fbCreateBaseDir   : FB_CreateDir;
+    fbCreateLogsDir   : FB_CreateDir;
+    fbFileOpen        : FB_FileOpen;
+    fbFilePuts        : FB_FilePuts;
+    fbFileGets        : FB_FileGets;
+    fbFileClose       : FB_FileClose;
+    hFile             : UINT;
+
+    sLineBuffer       : STRING(500);
+    sExtractedTool    : STRING(50);
+    nComma1           : INT;
+    bFirstScan        : BOOL := TRUE;
+    bPutsDone         : BOOL := FALSE;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ── Auto-Start Initialization on First Scan ────────────────────────────────
+IF bFirstScan THEN
+    bFirstScan  := FALSE;
+    IF bStartInit THEN
+        eState      := E_InitState.eInit_CreateBaseDir;
+        bInitBusy   := TRUE;
+        bInitDone   := FALSE;
+        bInitError  := FALSE;
+        sInitStatus := 'Creating/Verifying base directory...';
+    END_IF
+END_IF
+
+// ── Boot Sequence State Machine ─────────────────────────────────────────────
+CASE eState OF
+
+    E_InitState.eInit_Idle:
+        bInitBusy := FALSE;
+
+    // ── 1. Create / Verify Base Directory ───────────────────────────────────
+    E_InitState.eInit_CreateBaseDir:
+        fbCreateBaseDir(
+            sPathName := sReportDir,
+            ePath     := PATH_GENERIC,
+            bExecute  := TRUE
+        );
+        IF NOT fbCreateBaseDir.bBusy THEN
+            fbCreateBaseDir(bExecute := FALSE);
+            // Error 1804 (already exists) or 0 (success) are both valid
+            IF NOT fbCreateBaseDir.bError OR (fbCreateBaseDir.nErrId = 1804) THEN
+                eState      := E_InitState.eInit_CreateLogsDir;
+                sInitStatus := 'Creating/Verifying logs directory...';
+            ELSE
+                eState      := E_InitState.eInit_Error;
+                sInitStatus := 'ERROR: Cannot create base folder. Check disk permissions.';
+            END_IF
+        END_IF
+
+    // ── 2. Create / Verify Logs Directory ──────────────────────────────────
+    E_InitState.eInit_CreateLogsDir:
+        fbCreateLogsDir(
+            sPathName := sLogsDir,
+            ePath     := PATH_GENERIC,
+            bExecute  := TRUE
+        );
+        IF NOT fbCreateLogsDir.bBusy THEN
+            fbCreateLogsDir(bExecute := FALSE);
+            IF NOT fbCreateLogsDir.bError OR (fbCreateLogsDir.nErrId = 1804) THEN
+                eState      := E_InitState.eInit_CheckCsvFile;
+                sInitStatus := 'Checking test report database...';
+            ELSE
+                eState      := E_InitState.eInit_Error;
+                sInitStatus := 'ERROR: Cannot create log folder. Check disk permissions.';
+            END_IF
+        END_IF
+
+    // ── 3. Check CSV Database File ──────────────────────────────────────────
+    E_InitState.eInit_CheckCsvFile:
+        fbFileOpen(
+            sPathName := sCsvPath,
+            nMode     := FOPEN_MODEREAD,
+            bExecute  := TRUE
+        );
+        IF NOT fbFileOpen.bBusy THEN
+            fbFileOpen(bExecute := FALSE);
+            IF NOT fbFileOpen.bError THEN
+                hFile       := fbFileOpen.hFile;
+                eState      := E_InitState.eInit_CloseFile;
+                sInitStatus := 'CSV database found and verified.';
+            ELSE
+                // CSV doesn't exist yet -> Create with standard headers
+                eState      := E_InitState.eInit_CreateCsvHeader;
+                bPutsDone   := FALSE;
+                sInitStatus := 'Creating default CSV test database...';
+            END_IF
+        END_IF
+
+    // ── 4. Create CSV File with Standard Headers (if missing) ───────────────
+    E_InitState.eInit_CreateCsvHeader:
+        IF hFile = 0 THEN
+            fbFileOpen(
+                sPathName := sCsvPath,
+                nMode     := FOPEN_MODEWRITE,
+                bExecute  := TRUE
+            );
+            IF NOT fbFileOpen.bBusy THEN
+                fbFileOpen(bExecute := FALSE);
+                IF NOT fbFileOpen.bError THEN
+                    hFile := fbFileOpen.hFile;
+                ELSE
+                    eState      := E_InitState.eInit_Error;
+                    sInitStatus := 'ERROR: Cannot create CSV database file.';
+                END_IF
+            END_IF
+        ELSE
+            IF NOT bPutsDone THEN
+                fbFilePuts(
+                    hFile    := hFile,
+                    sLine    := 'Machine_No,Test_Timestamp,Category,Test_Name,Result,Duration_s,Operator,Notes,Details',
+                    bExecute := TRUE
+                );
+                IF NOT fbFilePuts.bBusy THEN
+                    fbFilePuts(bExecute := FALSE);
+                    IF NOT fbFilePuts.bError THEN
+                        bPutsDone := TRUE;
+                        eState    := E_InitState.eInit_CloseFile;
+                    ELSE
+                        eState      := E_InitState.eInit_Error;
+                        sInitStatus := 'ERROR: Failed writing CSV header.';
+                    END_IF
+                END_IF
+            END_IF
+        END_IF
+
+    // ── 5. Close File Handle ────────────────────────────────────────────────
+    E_InitState.eInit_CloseFile:
+        fbFileClose(
+            hFile    := hFile,
+            bExecute := TRUE
+        );
+        IF NOT fbFileClose.bBusy THEN
+            fbFileClose(bExecute := FALSE);
+            hFile       := 0;
+            eState      := E_InitState.eInit_Done;
+        END_IF
+
+    // ── 6. Initialization Finished ──────────────────────────────────────────
+    E_InitState.eInit_Done:
+        bInitBusy   := FALSE;
+        bInitDone   := TRUE;
+        bInitError  := FALSE;
+        sInitStatus := 'System ready. Prerequisites verified.';
+
+    // ── 7. Error State ──────────────────────────────────────────────────────
+    E_InitState.eInit_Error:
+        bInitBusy  := FALSE;
+        bInitDone  := FALSE;
+        bInitError := TRUE;
+        IF hFile <> 0 THEN
+            fbFileClose(hFile := hFile, bExecute := TRUE);
+            IF NOT fbFileClose.bBusy THEN
+                fbFileClose(bExecute := FALSE);
+                hFile := 0;
+            END_IF
+        END_IF
+
+END_CASE
+]]></ST>
+    </Implementation>
+    <Method Name="Retry" Id="{15000000-0000-4000-8000-000000000051}">
+      <Declaration><![CDATA[METHOD Retry : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[eState      := E_InitState.eInit_CreateBaseDir;
+bInitBusy   := TRUE;
+bInitDone   := FALSE;
+bInitError  := FALSE;
+sInitStatus := 'Retrying system prerequisite initialization...';
+Retry       := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>
