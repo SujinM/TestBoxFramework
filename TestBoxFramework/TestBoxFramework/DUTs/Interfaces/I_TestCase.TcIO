@@ -1,16 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <Itf Name="I_TestCase" Id="{12000000-0000-4000-8000-000000000001}">
     <Declaration><![CDATA[INTERFACE I_TestCase
 ]]></Declaration>
-    <Method Name="Start" Id="{12000000-0000-4000-8000-000000000002}">
-      <Declaration><![CDATA[METHOD Start : BOOL
-VAR_INPUT
-    sTestName : STRING(80);
-    nCategory : UDINT;
-END_VAR
-]]></Declaration>
-    </Method>
     <Method Name="Abort" Id="{12000000-0000-4000-8000-000000000003}">
       <Declaration><![CDATA[METHOD Abort : BOOL
 VAR_INPUT
@@ -18,12 +10,20 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
     </Method>
+    <Method Name="GetResult" Id="{12000000-0000-4000-8000-000000000005}">
+      <Declaration><![CDATA[METHOD GetResult : ST_TestResult
+]]></Declaration>
+    </Method>
     <Method Name="ResetTest" Id="{12000000-0000-4000-8000-000000000004}">
       <Declaration><![CDATA[METHOD ResetTest : BOOL
 ]]></Declaration>
     </Method>
-    <Method Name="GetResult" Id="{12000000-0000-4000-8000-000000000005}">
-      <Declaration><![CDATA[METHOD GetResult : ST_TestResult
+    <Method Name="Start" Id="{12000000-0000-4000-8000-000000000002}">
+      <Declaration><![CDATA[METHOD Start : BOOL
+VAR_INPUT
+    sTestName : STRING(80);
+    nCategory : UDINT;
+END_VAR
 ]]></Declaration>
     </Method>
   </Itf>
