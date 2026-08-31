@@ -30,13 +30,9 @@ VAR
     fbCreateLogsDir   : FB_CreateDir;
     fbFileOpen        : FB_FileOpen;
     fbFilePuts        : FB_FilePuts;
-    fbFileGets        : FB_FileGets;
     fbFileClose       : FB_FileClose;
     hFile             : UINT;
 
-    sLineBuffer       : STRING(500);
-    sExtractedTool    : STRING(50);
-    nComma1           : INT;
     bFirstScan        : BOOL := TRUE;
     bPutsDone         : BOOL := FALSE;
 END_VAR
