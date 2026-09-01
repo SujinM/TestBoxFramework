@@ -10,7 +10,7 @@
 		</System>
 		<Plc>
 			<Project GUID="{A8206C98-3803-4090-8B02-354E33B5AD58}" Name="TestBoxFramework" PrjFilePath="TestBoxFramework\TestBoxFramework.plcproj" TmcFilePath="TestBoxFramework\TestBoxFramework.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{4C06C1F1-00FF-D3E2-552A-1DFF078A1E36}">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{826152B7-E0E6-756F-B94A-30C96093945F}">
 					<Name>TestBoxFramework Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Contexts>
