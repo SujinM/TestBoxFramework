@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
-  <POU Name="FB_HmiLogin" Id="{15000000-0000-4000-8000-000000000081}" SpecialFunc="None">
+  <POU Name="FB_HmiLogin" Id="{c3162176-6b8a-498e-8c4e-8a8ebe650262}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK FB_HmiLogin
 // ============================================================================
 // HMI Login & Test Initialization Session Manager
@@ -97,6 +97,52 @@ IF stLogin.bOptLoadPreviousTest THEN
         stLogin.sSelectedToolNumber := stLogin.aPreviousToolList[stLogin.nSelectedToolIndex];
         stLogin.sToolNumber         := stLogin.sSelectedToolNumber;
     END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_DataMirror" Id="{15000000-0000-4000-8000-000000000086}">
+      <Implementation>
+        <ST><![CDATA[stLogin.bLoggedIn     := bLoggedIn;
+stLogin.bBusyScanning := bBusyScanning;
+stLogin.sLoginStatus  := sLoginStatus;
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_LoginValidation" Id="{15000000-0000-4000-8000-000000000084}">
+      <Implementation>
+        <ST><![CDATA[rtStart(CLK := stLogin.xBtnLoginStart);
+IF stLogin.xBtnLoginStart THEN
+    stLogin.xBtnLoginStart := FALSE;
+END_IF
+
+IF rtStart.Q AND NOT bLoggedIn THEN
+    IF LEN(stLogin.sUserName) = 0 THEN
+        sLoginStatus := 'ERROR: Please enter your Username before starting.';
+        RETURN;
+    END_IF
+
+    IF LEN(stLogin.sToolNumber) = 0 THEN
+        sLoginStatus := 'ERROR: Please enter or select a Tool Number.';
+        RETURN;
+    END_IF
+
+    bLoggedIn    := TRUE;
+    sLoginStatus := CONCAT('Session initialized for Tool: ', stLogin.sToolNumber);
+END_IF
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_Logout" Id="{15000000-0000-4000-8000-000000000085}">
+      <Implementation>
+        <ST><![CDATA[rtLogout(CLK := stLogin.xBtnLogout);
+IF stLogin.xBtnLogout THEN
+    stLogin.xBtnLogout := FALSE;
+END_IF
+
+IF rtLogout.Q AND bLoggedIn THEN
+    bLoggedIn    := FALSE;
+    sLoginStatus := 'Logged out. Please enter username and select test mode to begin.';
 END_IF
 ]]></ST>
       </Implementation>
@@ -206,51 +252,29 @@ END_CASE
 ]]></ST>
       </Implementation>
     </Action>
-    <Action Name="ACT_LoginValidation" Id="{15000000-0000-4000-8000-000000000084}">
-      <Implementation>
-        <ST><![CDATA[rtStart(CLK := stLogin.xBtnLoginStart);
-IF stLogin.xBtnLoginStart THEN
-    stLogin.xBtnLoginStart := FALSE;
-END_IF
-
-IF rtStart.Q AND NOT bLoggedIn THEN
-    IF LEN(stLogin.sUserName) = 0 THEN
-        sLoginStatus := 'ERROR: Please enter your Username before starting.';
-        RETURN;
-    END_IF
-
-    IF LEN(stLogin.sToolNumber) = 0 THEN
-        sLoginStatus := 'ERROR: Please enter or select a Tool Number.';
-        RETURN;
-    END_IF
-
-    bLoggedIn    := TRUE;
-    sLoginStatus := CONCAT('Session initialized for Tool: ', stLogin.sToolNumber);
-END_IF
-]]></ST>
-      </Implementation>
-    </Action>
-    <Action Name="ACT_Logout" Id="{15000000-0000-4000-8000-000000000085}">
-      <Implementation>
-        <ST><![CDATA[rtLogout(CLK := stLogin.xBtnLogout);
-IF stLogin.xBtnLogout THEN
-    stLogin.xBtnLogout := FALSE;
-END_IF
-
-IF rtLogout.Q AND bLoggedIn THEN
-    bLoggedIn    := FALSE;
-    sLoginStatus := 'Logged out. Please enter username and select test mode to begin.';
-END_IF
-]]></ST>
-      </Implementation>
-    </Action>
-    <Action Name="ACT_DataMirror" Id="{15000000-0000-4000-8000-000000000086}">
-      <Implementation>
-        <ST><![CDATA[stLogin.bLoggedIn     := bLoggedIn;
-stLogin.bBusyScanning := bBusyScanning;
-stLogin.sLoginStatus  := sLoginStatus;
-]]></ST>
-      </Implementation>
-    </Action>
+    <LineIds Name="FB_HmiLogin">
+      <LineId Id="3" Count="13" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_HmiLogin.ACT_CheckboxHandling">
+      <LineId Id="2" Count="27" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_HmiLogin.ACT_DataMirror">
+      <LineId Id="2" Count="2" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_HmiLogin.ACT_LoginValidation">
+      <LineId Id="2" Count="18" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_HmiLogin.ACT_Logout">
+      <LineId Id="2" Count="8" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_HmiLogin.ACT_ScanToolList">
+      <LineId Id="2" Count="99" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
   </POU>
 </TcPlcObject>
