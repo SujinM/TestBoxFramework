@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="E_Language" Id="{11000000-0000-4000-8000-000000000008}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+TYPE E_Language :
+(
+    eLang_EN := 0, // English (Default)
+    eLang_DE := 1  // German (Deutsch)
+) INT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

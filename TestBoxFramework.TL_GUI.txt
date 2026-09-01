@@ -1,0 +1,38 @@
+Id;Default;en;de
+0;;;
+1;English;English;Englisch
+2;German;German;Deutsch
+3;User Login;User Login;Benutzeranmeldung
+4;User ID / Name:;User ID / Name:;Benutzer-ID / Name:
+5;Machine / Serial Number:;Machine / Serial Number:;Maschinen- / Seriennummer:
+6;Start New Test Session;Start New Test Session;Neue Testsitzung starten
+7;Load Previous Test Results;Load Previous Test Results;Vorherige Testergebnisse laden
+8;Refresh Tool List;Refresh Tool List;Werkzeugliste aktualisieren
+9;START TEST / LOGIN;START TEST / LOGIN;TEST STARTEN / ANMELDEN
+10;LOGOUT / END SESSION;LOGOUT / END SESSION;ABMELDEN / SITZUNG BEENDEN
+11;Start All Tests;Start All Tests;Alle Tests starten
+12;Start Selected Test;Start Selected Test;Ausgewählten Test starten
+13;ABORT TEST;ABORT TEST;TEST ABBRECHEN
+14;RESET;RESET;ZURÜCKSETZEN
+15;SAVE REPORT / CSV;SAVE REPORT / CSV;BERICHT / CSV SPEICHERN
+16;Active Test:;Active Test:;Aktiver Test:
+17;Overall Progress:;Overall Progress:;Gesamtfortschritt:
+18;Step Progress:;Step Progress:;Schrittfortschritt:
+19;Elapsed Time:;Elapsed Time:;Verstrichene Zeit:
+20;Test Results Summary:;Test Results Summary:;Zusammenfassung Testergebnisse:
+21;Passed:;Passed:;Bestanden:
+22;Failed:;Failed:;Fehlgeschlagen:
+23;EtherCAT Fieldbus Status:;EtherCAT Fieldbus Status:;EtherCAT-Feldbusstatus:
+24;Bus Healthy;Bus Healthy;Bus fehlerfrei
+25;Bus Error / Fault;Bus Error / Fault;Busfehler / Störung
+26;Confirm / OK;Confirm / OK;Bestätigen / OK
+27;Cancel / Abort;Cancel / Abort;Abbrechen / Stopp
+28;Retry;Retry;Wiederholen
+29;Remaining Time:;Remaining Time:;Verbleibende Zeit:
+30;Language:;Language:;Sprache:
+31;Operator Instruction:;Operator Instruction:;Bedieneranweisung:
+32;System Initializing...;System Initializing...;System wird initialisiert...
+33;System Ready;System Ready;System bereit
+34;System Initialization Error;System Initialization Error;System-Initialisierungsfehler
+35;Status:;Status:;Status:
+;;;

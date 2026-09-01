@@ -1,0 +1,28 @@
+Id;Default;en;de
+0;;;
+1;System boot initialized successfully.;System boot initialized successfully.;Systemstart erfolgreich initialisiert.
+2;Report directory created or verified:;Report directory created or verified:;Berichtsverzeichnis erstellt oder verifiziert:
+3;Log directory created or verified:;Log directory created or verified:;Protokollverzeichnis erstellt oder verifiziert:
+4;CSV report database loaded successfully.;CSV report database loaded successfully.;CSV-Berichtsdatenbank erfolgreich geladen.
+5;New CSV report file created with standard headers.;New CSV report file created with standard headers.;Neue CSV-Berichtsdatei mit Standard-Kopfzeilen erstellt.
+6;Operator logged in:;Operator logged in:;Bediener angemeldet:
+7;Operator logged out.;Operator logged out.;Bediener abgemeldet.
+8;Test sequence started.;Test sequence started.;Testsequenz gestartet.
+9;Test sequence completed.;Test sequence completed.;Testsequenz abgeschlossen.
+10;Test sequence reset by operator.;Test sequence reset by operator.;Testsequenz durch Bediener zurückgesetzt.
+11;Test step started:;Test step started:;Testschritt gestartet:
+12;Test step PASSED:;Test step PASSED:;Testschritt BESTANDEN:
+13;Test step FAILED:;Test step FAILED:;Testschritt FEHLGESCHLAGEN:
+14;Test step SKIPPED:;Test step SKIPPED:;Testschritt ÜBERSPRUNGEN:
+15;Test step ABORTED:;Test step ABORTED:;Testschritt ABGEBROCHEN:
+16;EtherCAT Master State Error. DevState =;EtherCAT Master State Error. DevState =;EtherCAT-Master-Zustandsfehler. DevState =
+17;EtherCAT Slave Count Mismatch. Expected:;EtherCAT Slave Count Mismatch. Expected:;EtherCAT-Teilnehmeranzahl-Abweichung. Erwartet:
+18;EtherCAT Terminal not in OP state:;EtherCAT Terminal not in OP state:;EtherCAT-Klemme nicht im OP-Zustand:
+19;Test result appended to CSV report.;Test result appended to CSV report.;Testergebnis im CSV-Bericht gespeichert.
+20;Previous test results loaded for machine:;Previous test results loaded for machine:;Vorherige Testergebnisse geladen für Maschine:
+21;Modal popup displayed to operator:;Modal popup displayed to operator:;Meldungsdialog für Bediener angezeigt:
+22;Operator confirmed popup dialog.;Operator confirmed popup dialog.;Bediener hat Meldungsdialog bestätigt.
+23;Operator cancelled popup dialog.;Operator cancelled popup dialog.;Bediener hat Meldungsdialog abgebrochen.
+24;Popup dialog timed out.;Popup dialog timed out.;Meldungsdialog-Zeitüberschreitung aufgetreten.
+25;Language changed to:;Language changed to:;Sprache geändert auf:
+;;;

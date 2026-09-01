@@ -3,11 +3,12 @@
   <POU Name="MAIN" Id="{15000000-0000-4000-8000-000000000100}" SpecialFunc="None">
     <Declaration><![CDATA[PROGRAM MAIN
 VAR
-    // Framework System & Logging Engines
-    SystemInit : FB_SystemInit;
-    Logger     : FB_Logger;
-    Runner     : FB_TestRunner;
-    Reporter   : FB_TestReport;
+    // Framework System, Language & Logging Engines
+    SystemInit         : FB_SystemInit;
+    LanguageMgr        : FB_LanguageManager;
+    Logger             : FB_Logger;
+    Runner             : FB_TestRunner;
+    Reporter           : FB_TestReport;
     HmiLogin           : FB_HmiLogin;
     HmiPopup           : FB_HmiPopup;
     Driver_EtherCATBus : FB_Driver_EtherCATBus;
@@ -19,7 +20,16 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[// 1. System Boot & Folder Initializer
+      <ST><![CDATA[// 0. Language Management Execution (English 'en' / German 'de')
+LanguageMgr(
+    eSetLanguage := HmiControl.eSelectedLanguage,
+    xBtnSetEn    := HmiControl.xBtnLangEn,
+    xBtnSetDe    := HmiControl.xBtnLangDe
+);
+HmiControl.eSelectedLanguage     := LanguageMgr.eCurrentLanguage;
+HmiControl.sSelectedLanguageCode := LanguageMgr.sCurrentLanguageCode;
+
+// 1. System Boot & Folder Initializer
 SystemInit(
     sReportDir := 'C:\TestReports',
     sLogsDir   := 'C:\TestReports\Logs',

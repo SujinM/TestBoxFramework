@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <TextList Name="TL_Tests" Id="{18000000-0000-4000-8000-000000000002}">
+    <XmlArchive>
+      <Data>
+        <o xml:space="preserve" t="TextListObject">
+          <v n="UniqueIdGenerator">"0"</v>
+          <l n="TextList" t="ArrayList" cet="TextListRow">
+            <o>
+              <v n="TextID">"0"</v>
+              <v n="TextDefault">""</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v></v>
+                <v></v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"1"</v>
+              <v n="TextDefault">"Passed"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Passed</v>
+                <v>Bestanden</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"2"</v>
+              <v n="TextDefault">"Failed"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Failed</v>
+                <v>Nicht bestanden</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"3"</v>
+              <v n="TextDefault">"Skipped"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Skipped</v>
+                <v>Übersprungen</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"4"</v>
+              <v n="TextDefault">"Aborted"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Aborted</v>
+                <v>Abgebrochen</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"5"</v>
+              <v n="TextDefault">"Idle / Ready"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Idle / Ready</v>
+                <v>Bereit</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"6"</v>
+              <v n="TextDefault">"Running / In Progress"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Running / In Progress</v>
+                <v>Läuft / In Bearbeitung</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"7"</v>
+              <v n="TextDefault">"Evaluating Results"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Evaluating Results</v>
+                <v>Ergebnisse werden ausgewertet</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"8"</v>
+              <v n="TextDefault">"Waiting for Operator Confirmation"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Waiting for Operator Confirmation</v>
+                <v>Warte auf Bedienerbestätigung</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"9"</v>
+              <v n="TextDefault">"Test Completed Successfully"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test Completed Successfully</v>
+                <v>Test erfolgreich abgeschlossen</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"10"</v>
+              <v n="TextDefault">"Test Failed with Errors"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test Failed with Errors</v>
+                <v>Test fehlgeschlagen</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"11"</v>
+              <v n="TextDefault">"Test Aborted by Operator"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test Aborted by Operator</v>
+                <v>Test durch Bediener abgebrochen</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"12"</v>
+              <v n="TextDefault">"Test Timed Out (Watchdog Exceeded)"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test Timed Out (Watchdog Exceeded)</v>
+                <v>Test-Zeitüberschreitung (Watchdog überschritten)</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"13"</v>
+              <v n="TextDefault">"Prerequisite Test Not Passed Yet"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Prerequisite Test Not Passed Yet</v>
+                <v>Voraussetzungstest noch nicht bestanden</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"14"</v>
+              <v n="TextDefault">"Please complete previous test first."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Please complete previous test first.</v>
+                <v>Bitte zuerst den vorherigen Test abschließen.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"15"</v>
+              <v n="TextDefault">"EtherCAT Bus Fault Detected. Test Stopped."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>EtherCAT Bus Fault Detected. Test Stopped.</v>
+                <v>EtherCAT-Busfehler erkannt. Test gestoppt.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"16"</v>
+              <v n="TextDefault">"Please visually verify and press Confirm."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Please visually verify and press Confirm.</v>
+                <v>Bitte visuell prüfen und Bestätigen drücken.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"17"</v>
+              <v n="TextDefault">"Do you want to reset this test?"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Do you want to reset this test?</v>
+                <v>Möchten Sie diesen Test zurücksetzen?</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"18"</v>
+              <v n="TextDefault">"Do you want to retry the failed test?"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Do you want to retry the failed test?</v>
+                <v>Möchten Sie den fehlgeschlagenen Test wiederholen?</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"19"</v>
+              <v n="TextDefault">"Press CONFIRM to proceed or CANCEL to abort."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Press CONFIRM to proceed or CANCEL to abort.</v>
+                <v>Drücken Sie BESTÄTIGEN zum Fortfahren oder ABBRECHEN zum Beenden.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"20"</v>
+              <v n="TextDefault">"IO Terminal &amp; Hardware Communication Test"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>IO Terminal &amp; Hardware Communication Test</v>
+                <v>IO-Klemmen- &amp; Hardware-Kommunikationstest</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"21"</v>
+              <v n="TextDefault">"Safety &amp; Emergency Stop Test"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Safety &amp; Emergency Stop Test</v>
+                <v>Sicherheits- &amp; Not-Halt-Test</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"22"</v>
+              <v n="TextDefault">"Interlock &amp; Door Guard Test"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Interlock &amp; Door Guard Test</v>
+                <v>Verriegelungs- &amp; Schutztürtest</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"23"</v>
+              <v n="TextDefault">"Sensor &amp; Actuator Functional Test"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Sensor &amp; Actuator Functional Test</v>
+                <v>Sensor- &amp; Aktor-Funktionstest</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"24"</v>
+              <v n="TextDefault">"Motor &amp; Drive Motion Test"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Motor &amp; Drive Motion Test</v>
+                <v>Motor- &amp; Antriebs-Bewegungstest</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"25"</v>
+              <v n="TextDefault">"Illumination &amp; Indicator Test"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Illumination &amp; Indicator Test</v>
+                <v>Beleuchtungs- &amp; Anzeigetest</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"26"</v>
+              <v n="TextDefault">"Cooling &amp; Valve Test"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Cooling &amp; Valve Test</v>
+                <v>Kühlung- &amp; Ventiltest</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"27"</v>
+              <v n="TextDefault">"Report Generation &amp; Database Verification"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Report Generation &amp; Database Verification</v>
+                <v>Berichterstellung &amp; Datenbanküberprüfung</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">""</v>
+              <v n="TextDefault">""</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v></v>
+                <v></v>
+              </l>
+            </o>
+          </l>
+          <l n="Languages" t="ArrayList" cet="String">
+            <v>en</v>
+            <v>de</v>
+          </l>
+          <v n="GuidInit">{18000000-0000-4000-8000-000000000021}</v>
+          <v n="GuidReInit">{18000000-0000-4000-8000-000000000022}</v>
+          <v n="GuidExitX">{18000000-0000-4000-8000-000000000023}</v>
+        </o>
+      </Data>
+      <TypeList>
+        <Type n="ArrayList">System.Collections.ArrayList</Type>
+        <Type n="Guid">System.Guid</Type>
+        <Type n="String">System.String</Type>
+        <Type n="TextListObject">{2bef0454-1bd3-412a-ac2c-af0f31dbc40f}</Type>
+        <Type n="TextListRow">{53da1be7-ad25-47c3-b0e8-e26286dad2e0}</Type>
+      </TypeList>
+    </XmlArchive>
+  </TextList>
+</TcPlcObject>

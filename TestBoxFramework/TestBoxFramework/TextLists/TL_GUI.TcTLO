@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <TextList Name="TL_GUI" Id="{18000000-0000-4000-8000-000000000001}">
+    <XmlArchive>
+      <Data>
+        <o xml:space="preserve" t="TextListObject">
+          <v n="UniqueIdGenerator">"0"</v>
+          <l n="TextList" t="ArrayList" cet="TextListRow">
+            <o>
+              <v n="TextID">"0"</v>
+              <v n="TextDefault">""</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v></v>
+                <v></v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"1"</v>
+              <v n="TextDefault">"English"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>English</v>
+                <v>Englisch</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"2"</v>
+              <v n="TextDefault">"German"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>German</v>
+                <v>Deutsch</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"3"</v>
+              <v n="TextDefault">"User Login"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>User Login</v>
+                <v>Benutzeranmeldung</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"4"</v>
+              <v n="TextDefault">"User ID / Name:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>User ID / Name:</v>
+                <v>Benutzer-ID / Name:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"5"</v>
+              <v n="TextDefault">"Machine / Serial Number:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Machine / Serial Number:</v>
+                <v>Maschinen- / Seriennummer:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"6"</v>
+              <v n="TextDefault">"Start New Test Session"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Start New Test Session</v>
+                <v>Neue Testsitzung starten</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"7"</v>
+              <v n="TextDefault">"Load Previous Test Results"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Load Previous Test Results</v>
+                <v>Vorherige Testergebnisse laden</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"8"</v>
+              <v n="TextDefault">"Refresh Tool List"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Refresh Tool List</v>
+                <v>Werkzeugliste aktualisieren</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"9"</v>
+              <v n="TextDefault">"START TEST / LOGIN"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>START TEST / LOGIN</v>
+                <v>TEST STARTEN / ANMELDEN</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"10"</v>
+              <v n="TextDefault">"LOGOUT / END SESSION"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>LOGOUT / END SESSION</v>
+                <v>ABMELDEN / SITZUNG BEENDEN</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"11"</v>
+              <v n="TextDefault">"Start All Tests"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Start All Tests</v>
+                <v>Alle Tests starten</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"12"</v>
+              <v n="TextDefault">"Start Selected Test"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Start Selected Test</v>
+                <v>Ausgewählten Test starten</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"13"</v>
+              <v n="TextDefault">"ABORT TEST"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>ABORT TEST</v>
+                <v>TEST ABBRECHEN</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"14"</v>
+              <v n="TextDefault">"RESET"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>RESET</v>
+                <v>ZURÜCKSETZEN</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"15"</v>
+              <v n="TextDefault">"SAVE REPORT / CSV"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>SAVE REPORT / CSV</v>
+                <v>BERICHT / CSV SPEICHERN</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"16"</v>
+              <v n="TextDefault">"Active Test:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Active Test:</v>
+                <v>Aktiver Test:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"17"</v>
+              <v n="TextDefault">"Overall Progress:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Overall Progress:</v>
+                <v>Gesamtfortschritt:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"18"</v>
+              <v n="TextDefault">"Step Progress:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Step Progress:</v>
+                <v>Schrittfortschritt:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"19"</v>
+              <v n="TextDefault">"Elapsed Time:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Elapsed Time:</v>
+                <v>Verstrichene Zeit:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"20"</v>
+              <v n="TextDefault">"Test Results Summary:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test Results Summary:</v>
+                <v>Zusammenfassung Testergebnisse:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"21"</v>
+              <v n="TextDefault">"Passed:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Passed:</v>
+                <v>Bestanden:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"22"</v>
+              <v n="TextDefault">"Failed:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Failed:</v>
+                <v>Fehlgeschlagen:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"23"</v>
+              <v n="TextDefault">"EtherCAT Fieldbus Status:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>EtherCAT Fieldbus Status:</v>
+                <v>EtherCAT-Feldbusstatus:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"24"</v>
+              <v n="TextDefault">"Bus Healthy"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Bus Healthy</v>
+                <v>Bus fehlerfrei</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"25"</v>
+              <v n="TextDefault">"Bus Error / Fault"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Bus Error / Fault</v>
+                <v>Busfehler / Störung</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"26"</v>
+              <v n="TextDefault">"Confirm / OK"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Confirm / OK</v>
+                <v>Bestätigen / OK</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"27"</v>
+              <v n="TextDefault">"Cancel / Abort"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Cancel / Abort</v>
+                <v>Abbrechen / Stopp</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"28"</v>
+              <v n="TextDefault">"Retry"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Retry</v>
+                <v>Wiederholen</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"29"</v>
+              <v n="TextDefault">"Remaining Time:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Remaining Time:</v>
+                <v>Verbleibende Zeit:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"30"</v>
+              <v n="TextDefault">"Language:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Language:</v>
+                <v>Sprache:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"31"</v>
+              <v n="TextDefault">"Operator Instruction:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Operator Instruction:</v>
+                <v>Bedieneranweisung:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"32"</v>
+              <v n="TextDefault">"System Initializing..."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>System Initializing...</v>
+                <v>System wird initialisiert...</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"33"</v>
+              <v n="TextDefault">"System Ready"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>System Ready</v>
+                <v>System bereit</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"34"</v>
+              <v n="TextDefault">"System Initialization Error"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>System Initialization Error</v>
+                <v>System-Initialisierungsfehler</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"35"</v>
+              <v n="TextDefault">"Status:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Status:</v>
+                <v>Status:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">""</v>
+              <v n="TextDefault">""</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v></v>
+                <v></v>
+              </l>
+            </o>
+          </l>
+          <l n="Languages" t="ArrayList" cet="String">
+            <v>en</v>
+            <v>de</v>
+          </l>
+          <v n="GuidInit">{18000000-0000-4000-8000-000000000011}</v>
+          <v n="GuidReInit">{18000000-0000-4000-8000-000000000012}</v>
+          <v n="GuidExitX">{18000000-0000-4000-8000-000000000013}</v>
+        </o>
+      </Data>
+      <TypeList>
+        <Type n="ArrayList">System.Collections.ArrayList</Type>
+        <Type n="Guid">System.Guid</Type>
+        <Type n="String">System.String</Type>
+        <Type n="TextListObject">{2bef0454-1bd3-412a-ac2c-af0f31dbc40f}</Type>
+        <Type n="TextListRow">{53da1be7-ad25-47c3-b0e8-e26286dad2e0}</Type>
+      </TypeList>
+    </XmlArchive>
+  </TextList>
+</TcPlcObject>

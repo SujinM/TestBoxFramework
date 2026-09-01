@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <TextList Name="TL_LogEntries" Id="{18000000-0000-4000-8000-000000000003}">
+    <XmlArchive>
+      <Data>
+        <o xml:space="preserve" t="TextListObject">
+          <v n="UniqueIdGenerator">"0"</v>
+          <l n="TextList" t="ArrayList" cet="TextListRow">
+            <o>
+              <v n="TextID">"0"</v>
+              <v n="TextDefault">""</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v></v>
+                <v></v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"1"</v>
+              <v n="TextDefault">"System boot initialized successfully."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>System boot initialized successfully.</v>
+                <v>Systemstart erfolgreich initialisiert.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"2"</v>
+              <v n="TextDefault">"Report directory created or verified:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Report directory created or verified:</v>
+                <v>Berichtsverzeichnis erstellt oder verifiziert:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"3"</v>
+              <v n="TextDefault">"Log directory created or verified:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Log directory created or verified:</v>
+                <v>Protokollverzeichnis erstellt oder verifiziert:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"4"</v>
+              <v n="TextDefault">"CSV report database loaded successfully."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>CSV report database loaded successfully.</v>
+                <v>CSV-Berichtsdatenbank erfolgreich geladen.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"5"</v>
+              <v n="TextDefault">"New CSV report file created with standard headers."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>New CSV report file created with standard headers.</v>
+                <v>Neue CSV-Berichtsdatei mit Standard-Kopfzeilen erstellt.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"6"</v>
+              <v n="TextDefault">"Operator logged in:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Operator logged in:</v>
+                <v>Bediener angemeldet:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"7"</v>
+              <v n="TextDefault">"Operator logged out."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Operator logged out.</v>
+                <v>Bediener abgemeldet.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"8"</v>
+              <v n="TextDefault">"Test sequence started."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test sequence started.</v>
+                <v>Testsequenz gestartet.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"9"</v>
+              <v n="TextDefault">"Test sequence completed."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test sequence completed.</v>
+                <v>Testsequenz abgeschlossen.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"10"</v>
+              <v n="TextDefault">"Test sequence reset by operator."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test sequence reset by operator.</v>
+                <v>Testsequenz durch Bediener zurückgesetzt.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"11"</v>
+              <v n="TextDefault">"Test step started:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test step started:</v>
+                <v>Testschritt gestartet:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"12"</v>
+              <v n="TextDefault">"Test step PASSED:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test step PASSED:</v>
+                <v>Testschritt BESTANDEN:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"13"</v>
+              <v n="TextDefault">"Test step FAILED:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test step FAILED:</v>
+                <v>Testschritt FEHLGESCHLAGEN:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"14"</v>
+              <v n="TextDefault">"Test step SKIPPED:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test step SKIPPED:</v>
+                <v>Testschritt ÜBERSPRUNGEN:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"15"</v>
+              <v n="TextDefault">"Test step ABORTED:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test step ABORTED:</v>
+                <v>Testschritt ABGEBROCHEN:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"16"</v>
+              <v n="TextDefault">"EtherCAT Master State Error. DevState ="</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>EtherCAT Master State Error. DevState =</v>
+                <v>EtherCAT-Master-Zustandsfehler. DevState =</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"17"</v>
+              <v n="TextDefault">"EtherCAT Slave Count Mismatch. Expected:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>EtherCAT Slave Count Mismatch. Expected:</v>
+                <v>EtherCAT-Teilnehmeranzahl-Abweichung. Erwartet:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"18"</v>
+              <v n="TextDefault">"EtherCAT Terminal not in OP state:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>EtherCAT Terminal not in OP state:</v>
+                <v>EtherCAT-Klemme nicht im OP-Zustand:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"19"</v>
+              <v n="TextDefault">"Test result appended to CSV report."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Test result appended to CSV report.</v>
+                <v>Testergebnis im CSV-Bericht gespeichert.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"20"</v>
+              <v n="TextDefault">"Previous test results loaded for machine:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Previous test results loaded for machine:</v>
+                <v>Vorherige Testergebnisse geladen für Maschine:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"21"</v>
+              <v n="TextDefault">"Modal popup displayed to operator:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Modal popup displayed to operator:</v>
+                <v>Meldungsdialog für Bediener angezeigt:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"22"</v>
+              <v n="TextDefault">"Operator confirmed popup dialog."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Operator confirmed popup dialog.</v>
+                <v>Bediener hat Meldungsdialog bestätigt.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"23"</v>
+              <v n="TextDefault">"Operator cancelled popup dialog."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Operator cancelled popup dialog.</v>
+                <v>Bediener hat Meldungsdialog abgebrochen.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"24"</v>
+              <v n="TextDefault">"Popup dialog timed out."</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Popup dialog timed out.</v>
+                <v>Meldungsdialog-Zeitüberschreitung aufgetreten.</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"25"</v>
+              <v n="TextDefault">"Language changed to:"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Language changed to:</v>
+                <v>Sprache geändert auf:</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">""</v>
+              <v n="TextDefault">""</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v></v>
+                <v></v>
+              </l>
+            </o>
+          </l>
+          <l n="Languages" t="ArrayList" cet="String">
+            <v>en</v>
+            <v>de</v>
+          </l>
+          <v n="GuidInit">{18000000-0000-4000-8000-000000000031}</v>
+          <v n="GuidReInit">{18000000-0000-4000-8000-000000000032}</v>
+          <v n="GuidExitX">{18000000-0000-4000-8000-000000000033}</v>
+        </o>
+      </Data>
+      <TypeList>
+        <Type n="ArrayList">System.Collections.ArrayList</Type>
+        <Type n="Guid">System.Guid</Type>
+        <Type n="String">System.String</Type>
+        <Type n="TextListObject">{2bef0454-1bd3-412a-ac2c-af0f31dbc40f}</Type>
+        <Type n="TextListRow">{53da1be7-ad25-47c3-b0e8-e26286dad2e0}</Type>
+      </TypeList>
+    </XmlArchive>
+  </TextList>
+</TcPlcObject>

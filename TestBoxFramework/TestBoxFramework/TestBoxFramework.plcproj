@@ -20,6 +20,18 @@
     <Compile Include="PlcTask.TcTTO">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="TextLists\TL_GUI.TcTLO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TextLists\TL_Tests.TcTLO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TextLists\TL_LogEntries.TcTLO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DUTs\Enums\E_Language.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="DUTs\Enums\E_TestState.TcDUT">
       <SubType>Code</SubType>
     </Compile>
@@ -92,6 +104,9 @@
     <Compile Include="POUs\04_System\FB_SystemInit.TcPOU">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="POUs\05_Language\FB_LanguageManager.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="POUs\05_HMI\FB_HmiPopup.TcPOU">
       <SubType>Code</SubType>
     </Compile>
@@ -106,6 +121,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="TextLists" />
     <Folder Include="DUTs" />
     <Folder Include="DUTs\Enums" />
     <Folder Include="DUTs\Interfaces" />
@@ -118,6 +134,7 @@
     <Folder Include="POUs\02_Reporting" />
     <Folder Include="POUs\03_Supervisor" />
     <Folder Include="POUs\04_System" />
+    <Folder Include="POUs\05_Language" />
     <Folder Include="POUs\05_HMI" />
     <Folder Include="POUs\06_Drivers" />
   </ItemGroup>
@@ -138,11 +155,6 @@
       <DefaultResolution>Tc3_Module, * (Beckhoff Automation GmbH)</DefaultResolution>
       <Namespace>Tc3_Module</Namespace>
     </PlaceholderReference>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="TestBoxFramework.tmc">
-      <SubType>Content</SubType>
-    </None>
   </ItemGroup>
   <ProjectExtensions>
     <PlcProjectOptions>

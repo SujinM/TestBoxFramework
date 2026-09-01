@@ -3,56 +3,60 @@
   <DUT Name="ST_HmiControl" Id="{13000000-0000-4000-8000-000000000007}">
     <Declaration><![CDATA[TYPE ST_HmiControl :
 STRUCT
-    // ── Machine / Test Identification ───────────────────────────────────────
-    sMachineNo              : STRING(50)  := 'TEST-2026-001'; // Test Number / Machine Number (Lookup Key)
-    sUserName               : STRING(50)  := 'Operator_1';   // Inspector / Operator Username
-    sReportFilePath         : STRING(255) := 'C:\TestReports\TestReport.csv'; // CSV report file path
+    // ── Machine & Operator Identification ────────────────────────────────────
+    sMachineNo              : STRING(50)  := 'TEST-MACHINE-01';
+    sUserName               : STRING(50)  := 'Operator_1';
+    sReportFilePath         : STRING(255) := 'C:\TestReports\TestReport.csv';
 
-    // ── Operator Controls (Inputs from HMI) ─────────────────────────────────
-    xBtnStartAll            : BOOL; // Start entire sequence from Step 1
-    xBtnStartActive         : BOOL; // Run currently selected step
+    // ── Language Selection ──────────────────────────────────────────────────
+    eSelectedLanguage       : E_Language  := E_Language.eLang_EN;
+    sSelectedLanguageCode   : STRING(5)   := 'en'; // 'en' or 'de'
+    xBtnLangEn              : BOOL;                // Switch to English
+    xBtnLangDe              : BOOL;                // Switch to German
+
+    // ── Master Operator Controls ────────────────────────────────────────────
+    xBtnStartAll            : BOOL; // Start all tests sequentially
+    xBtnStartActive         : BOOL; // Run currently selected test step
     xBtnAbort               : BOOL; // Abort active test
-    xBtnReset               : BOOL; // Reset results and sequence
-    xBtnLoadData            : BOOL; // Button: Open/Load status from CSV by Test/Machine Number
-    xBtnSaveCsv             : BOOL; // Button: Write/Append results to CSV
-    xBtnOperatorAck         : BOOL; // Operator confirmation / dialog ack
+    xBtnReset               : BOOL; // Reset sequence and test results
+    xBtnSaveCsv             : BOOL; // Append results to CSV report
+    xBtnLoadData            : BOOL; // Load existing results for sMachineNo
+    xBtnOperatorAck         : BOOL; // Modal popup confirmation click
 
-    // ── Status & Feedback (Outputs to HMI) ──────────────────────────────────
-    sActiveStepName         : STRING(60);  // e.g. '01 - IO Terminal Test'
+    // ── Active Step Navigation & Selection ──────────────────────────────────
+    nActiveCategoryId       : UDINT;       // Selected test step / category ID
+    sActiveCategoryName     : STRING(60);  // Name of active test step
     sStepInstruction        : STRING(255); // Guidance text for operator
-    sLastResultMessage      : STRING(255); // Result details from last executed test
-    nActiveCategoryId       : UDINT;
+    sLastResultMessage      : STRING(255); // Feedback details from last finished test
+
+    // ── Live Progress & Timing ──────────────────────────────────────────────
+    rStepProgress           : REAL;        // Active test progress (0.0% to 100.0%)
+    rOverallProgress        : REAL;        // Overall test sequence progress (0.0% to 100.0%)
+    sStepProgressFormatted  : STRING(10);  // e.g. '45%'
+    sOverallProgressFormatted: STRING(10); // e.g. '50%'
+    tElapsed                : TIME;        // Active test elapsed time
+    sElapsedFormatted       : STRING(20);  // e.g. '12.4 s'
+
+    // ── Status Flags & Counters ─────────────────────────────────────────────
     eActiveResult           : E_TestResult;
     eOverallResult          : E_TestResult;
     xTestRunning            : BOOL;
-    xStepBlocked            : BOOL;        // TRUE if trying to run step before prerequisite passes
+    xStepBlocked            : BOOL;        // TRUE if prerequisite step has not passed yet
     xBusHealthy             : BOOL;
     nPassCount              : UDINT;
     nFailCount              : UDINT;
-    tElapsed                : TIME;
-    sElapsedFormatted       : STRING(20);  // Formatted duration string e.g. '00:12.4s'
 
-    // ── Progress Percentages (0.0 .. 100.0%) ────────────────────────────────
-    rStepProgress           : REAL;        // Progress of active step (0.0% to 100.0%)
-    rOverallProgress        : REAL;        // Progress of overall test sequence (0.0% to 100.0%)
-    sStepProgressFormatted  : STRING(10);  // e.g. '45%' or '100%'
-    sOverallProgressFormatted : STRING(10);// e.g. '50%' or '100%'
-
-    // ── Machine Test Status from CSV ────────────────────────────────────────
-    bDataLoaded             : BOOL;        // TRUE if existing records for this machine were loaded
+    // ── CSV Status Feedback ─────────────────────────────────────────────────
+    bDataLoaded             : BOOL;
     bCsvBusy                : BOOL;
     bCsvDone                : BOOL;
     bCsvError               : BOOL;
-    sCsvStatus              : STRING(255); // Feedback e.g. 'Loaded Machine TEST-001: Step 1 PASSED'
-    sLastReportTimestamp    : STRING(30);  // 'YYYY-MM-DD hh:mm:ss'
+    sCsvStatus              : STRING(255);
+    sLastReportTimestamp    : STRING(30);
 
-    // ── Sub-Structures ──────────────────────────────────────────────────────
-    Popup                   : ST_HmiPopup; // Operator confirmation / prompt dialog
-    Login                   : ST_HmiLogin; // Operator authentication & tool selection session
-
-    // ── Diagnostics ─────────────────────────────────────────────────────────
-    nBusFaultCount          : UDINT;
-    sBusFaultDetails        : STRING(1000);
+    // ── HMI Sub-Structures ──────────────────────────────────────────────────
+    Popup                   : ST_HmiPopup; // Modal dialog structure
+    Login                   : ST_HmiLogin; // Operator authentication & tool list
 END_STRUCT
 END_TYPE
 ]]></Declaration>

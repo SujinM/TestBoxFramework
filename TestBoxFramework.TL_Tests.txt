@@ -1,0 +1,30 @@
+Id;Default;en;de
+0;;;
+1;Passed;Passed;Bestanden
+2;Failed;Failed;Nicht bestanden
+3;Skipped;Skipped;Übersprungen
+4;Aborted;Aborted;Abgebrochen
+5;Idle / Ready;Idle / Ready;Bereit
+6;Running / In Progress;Running / In Progress;Läuft / In Bearbeitung
+7;Evaluating Results;Evaluating Results;Ergebnisse werden ausgewertet
+8;Waiting for Operator Confirmation;Waiting for Operator Confirmation;Warte auf Bedienerbestätigung
+9;Test Completed Successfully;Test Completed Successfully;Test erfolgreich abgeschlossen
+10;Test Failed with Errors;Test Failed with Errors;Test fehlgeschlagen
+11;Test Aborted by Operator;Test Aborted by Operator;Test durch Bediener abgebrochen
+12;Test Timed Out (Watchdog Exceeded);Test Timed Out (Watchdog Exceeded);Test-Zeitüberschreitung (Watchdog überschritten)
+13;Prerequisite Test Not Passed Yet;Prerequisite Test Not Passed Yet;Voraussetzungstest noch nicht bestanden
+14;Please complete previous test first.;Please complete previous test first.;Bitte zuerst den vorherigen Test abschließen.
+15;EtherCAT Bus Fault Detected. Test Stopped.;EtherCAT Bus Fault Detected. Test Stopped.;EtherCAT-Busfehler erkannt. Test gestoppt.
+16;Please visually verify and press Confirm.;Please visually verify and press Confirm.;Bitte visuell prüfen und Bestätigen drücken.
+17;Do you want to reset this test?;Do you want to reset this test?;Möchten Sie diesen Test zurücksetzen?
+18;Do you want to retry the failed test?;Do you want to retry the failed test?;Möchten Sie den fehlgeschlagenen Test wiederholen?
+19;Press CONFIRM to proceed or CANCEL to abort.;Press CONFIRM to proceed or CANCEL to abort.;Drücken Sie BESTÄTIGEN zum Fortfahren oder ABBRECHEN zum Beenden.
+20;IO Terminal & Hardware Communication Test;IO Terminal & Hardware Communication Test;IO-Klemmen- & Hardware-Kommunikationstest
+21;Safety & Emergency Stop Test;Safety & Emergency Stop Test;Sicherheits- & Not-Halt-Test
+22;Interlock & Door Guard Test;Interlock & Door Guard Test;Verriegelungs- & Schutztürtest
+23;Sensor & Actuator Functional Test;Sensor & Actuator Functional Test;Sensor- & Aktor-Funktionstest
+24;Motor & Drive Motion Test;Motor & Drive Motion Test;Motor- & Antriebs-Bewegungstest
+25;Illumination & Indicator Test;Illumination & Indicator Test;Beleuchtungs- & Anzeigetest
+26;Cooling & Valve Test;Cooling & Valve Test;Kühlung- & Ventiltest
+27;Report Generation & Database Verification;Report Generation & Database Verification;Berichterstellung & Datenbanküberprüfung
+;;;
