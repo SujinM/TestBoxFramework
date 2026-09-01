@@ -4,8 +4,8 @@
     <Declaration><![CDATA[FUNCTION_BLOCK FB_LanguageManager
 // ============================================================================
 // Multi-Language Management Controller (English 'en' & German 'de')
-// Manages language state, button triggers, and active language code for Visu.
-// Text translations are maintained centrally in TextLists (TL_GUI, TL_Tests, TL_LogEntries).
+// Common for all test equipment. Manages language state and Visu language code.
+// All texts are maintained directly in TextList files (.TcTLO).
 // ============================================================================
 VAR_INPUT
     eSetLanguage        : E_Language := E_Language.eLang_EN; // Direct language set
@@ -78,116 +78,6 @@ END_VAR
 ELSE
     SetLanguage      := FALSE;
 END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="TranslateResult" Id="{15000000-0000-4000-8000-000000000077}">
-      <Declaration><![CDATA[METHOD TranslateResult : STRING(50)
-VAR_INPUT
-    eResult : E_TestResult;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[CASE eCurrentLanguage OF
-    E_Language.eLang_DE:
-        CASE eResult OF
-            E_TestResult.eResult_None:    TranslateResult := 'Kein Ergebnis';
-            E_TestResult.eResult_Passed:  TranslateResult := 'Bestanden';
-            E_TestResult.eResult_Failed:  TranslateResult := 'Nicht bestanden';
-            E_TestResult.eResult_Skipped: TranslateResult := 'Übersprungen';
-            E_TestResult.eResult_Aborted: TranslateResult := 'Abgebrochen';
-        ELSE
-            TranslateResult := 'Unbekannt';
-        END_CASE
-
-    E_Language.eLang_EN:
-    ELSE
-        CASE eResult OF
-            E_TestResult.eResult_None:    TranslateResult := 'None';
-            E_TestResult.eResult_Passed:  TranslateResult := 'PASSED';
-            E_TestResult.eResult_Failed:  TranslateResult := 'FAILED';
-            E_TestResult.eResult_Skipped: TranslateResult := 'SKIPPED';
-            E_TestResult.eResult_Aborted: TranslateResult := 'ABORTED';
-        ELSE
-            TranslateResult := 'Unknown';
-        END_CASE
-END_CASE
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="TranslateState" Id="{15000000-0000-4000-8000-000000000078}">
-      <Declaration><![CDATA[METHOD TranslateState : STRING(50)
-VAR_INPUT
-    eState : E_TestState;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[CASE eCurrentLanguage OF
-    E_Language.eLang_DE:
-        CASE eState OF
-            E_TestState.eState_Idle:         TranslateState := 'Bereit';
-            E_TestState.eState_Init:         TranslateState := 'Initialisierung';
-            E_TestState.eState_Running:      TranslateState := 'Läuft';
-            E_TestState.eState_WaitOperator: TranslateState := 'Warte auf Bediener';
-            E_TestState.eState_Evaluate:     TranslateState := 'Auswertung';
-            E_TestState.eState_Done:         TranslateState := 'Abgeschlossen';
-            E_TestState.eState_Aborted:      TranslateState := 'Abgebrochen';
-            E_TestState.eState_Error:        TranslateState := 'Fehler';
-        ELSE
-            TranslateState := 'Unbekannt';
-        END_CASE
-
-    E_Language.eLang_EN:
-    ELSE
-        CASE eState OF
-            E_TestState.eState_Idle:         TranslateState := 'Idle';
-            E_TestState.eState_Init:         TranslateState := 'Initializing';
-            E_TestState.eState_Running:      TranslateState := 'Running';
-            E_TestState.eState_WaitOperator: TranslateState := 'Waiting for Operator';
-            E_TestState.eState_Evaluate:     TranslateState := 'Evaluating';
-            E_TestState.eState_Done:         TranslateState := 'Done';
-            E_TestState.eState_Aborted:      TranslateState := 'Aborted';
-            E_TestState.eState_Error:        TranslateState := 'Error';
-        ELSE
-            TranslateState := 'Unknown';
-        END_CASE
-END_CASE
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="TranslatePopupType" Id="{15000000-0000-4000-8000-000000000079}">
-      <Declaration><![CDATA[METHOD TranslatePopupType : STRING(50)
-VAR_INPUT
-    eType : E_PopupType;
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[CASE eCurrentLanguage OF
-    E_Language.eLang_DE:
-        CASE eType OF
-            E_PopupType.ePopup_None:    TranslatePopupType := '';
-            E_PopupType.ePopup_Info:    TranslatePopupType := 'Information';
-            E_PopupType.ePopup_Confirm: TranslatePopupType := 'Bestätigung erforderlich';
-            E_PopupType.ePopup_Warning: TranslatePopupType := 'Warnung';
-            E_PopupType.ePopup_Error:   TranslatePopupType := 'Fehler';
-            E_PopupType.ePopup_Success: TranslatePopupType := 'Erfolg';
-        ELSE
-            TranslatePopupType := 'Meldung';
-        END_CASE
-
-    E_Language.eLang_EN:
-    ELSE
-        CASE eType OF
-            E_PopupType.ePopup_None:    TranslatePopupType := '';
-            E_PopupType.ePopup_Info:    TranslatePopupType := 'Information';
-            E_PopupType.ePopup_Confirm: TranslatePopupType := 'Confirmation Required';
-            E_PopupType.ePopup_Warning: TranslatePopupType := 'Warning';
-            E_PopupType.ePopup_Error:   TranslatePopupType := 'Error';
-            E_PopupType.ePopup_Success: TranslatePopupType := 'Success';
-        ELSE
-            TranslatePopupType := 'Notification';
-        END_CASE
-END_CASE
 ]]></ST>
       </Implementation>
     </Method>

@@ -168,10 +168,10 @@
             </o>
             <o>
               <v n="TextID">"20"</v>
-              <v n="TextDefault">"IO Terminal &amp; Hardware Communication Test"</v>
+              <v n="TextDefault">"Hardware Communication Test"</v>
               <l n="LanguageTexts" t="ArrayList" cet="String">
-                <v>IO Terminal &amp; Hardware Communication Test</v>
-                <v>IO-Klemmen- &amp; Hardware-Kommunikationstest</v>
+                <v>Hardware Communication Test</v>
+                <v>Hardware-Kommunikationstest</v>
               </l>
             </o>
             <o>
@@ -192,34 +192,34 @@
             </o>
             <o>
               <v n="TextID">"23"</v>
-              <v n="TextDefault">"Sensor &amp; Actuator Functional Test"</v>
+              <v n="TextDefault">"Sensor &amp; Actuator Test"</v>
               <l n="LanguageTexts" t="ArrayList" cet="String">
-                <v>Sensor &amp; Actuator Functional Test</v>
-                <v>Sensor- &amp; Aktor-Funktionstest</v>
+                <v>Sensor &amp; Actuator Test</v>
+                <v>Sensor- &amp; Aktortest</v>
               </l>
             </o>
             <o>
               <v n="TextID">"24"</v>
-              <v n="TextDefault">"Motor &amp; Drive Motion Test"</v>
+              <v n="TextDefault">"Motor &amp; Motion Test"</v>
               <l n="LanguageTexts" t="ArrayList" cet="String">
-                <v>Motor &amp; Drive Motion Test</v>
-                <v>Motor- &amp; Antriebs-Bewegungstest</v>
+                <v>Motor &amp; Motion Test</v>
+                <v>Motor- &amp; Bewegungstest</v>
               </l>
             </o>
             <o>
               <v n="TextID">"25"</v>
-              <v n="TextDefault">"Illumination &amp; Indicator Test"</v>
+              <v n="TextDefault">"Illumination &amp; Visual Indicator Test"</v>
               <l n="LanguageTexts" t="ArrayList" cet="String">
-                <v>Illumination &amp; Indicator Test</v>
+                <v>Illumination &amp; Visual Indicator Test</v>
                 <v>Beleuchtungs- &amp; Anzeigetest</v>
               </l>
             </o>
             <o>
               <v n="TextID">"26"</v>
-              <v n="TextDefault">"Cooling &amp; Valve Test"</v>
+              <v n="TextDefault">"Valve &amp; Actuator Test"</v>
               <l n="LanguageTexts" t="ArrayList" cet="String">
-                <v>Cooling &amp; Valve Test</v>
-                <v>Kühlung- &amp; Ventiltest</v>
+                <v>Valve &amp; Actuator Test</v>
+                <v>Ventil- &amp; Aktortest</v>
               </l>
             </o>
             <o>
@@ -231,11 +231,19 @@
               </l>
             </o>
             <o>
-              <v n="TextID">""</v>
-              <v n="TextDefault">""</v>
+              <v n="TextID">"28"</v>
+              <v n="TextDefault">"Test Reset by Operator"</v>
               <l n="LanguageTexts" t="ArrayList" cet="String">
-                <v></v>
-                <v></v>
+                <v>Test Reset by Operator</v>
+                <v>Test durch Bediener zurückgesetzt</v>
+              </l>
+            </o>
+            <o>
+              <v n="TextID">"29"</v>
+              <v n="TextDefault">"Operator Action Required"</v>
+              <l n="LanguageTexts" t="ArrayList" cet="String">
+                <v>Operator Action Required</v>
+                <v>Bedieneraktion erforderlich</v>
               </l>
             </o>
           </l>
