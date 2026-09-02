@@ -35,7 +35,7 @@ IF bBusy THEN
     // Timeout watchdog supervision
     tonTimeout(IN := (tTimeout > T#0S), PT := tTimeout);
     IF tonTimeout.Q THEN
-        SetFailed('Test timed out - operator or hardware did not respond within limit.');
+        SetFailed('');
     END_IF
 ELSE
     tonTimeout(IN := FALSE);
@@ -47,17 +47,17 @@ eResult := stResult.eResult;
     <Method Name="Start" Id="{15000000-0000-4000-8000-000000000002}">
       <Declaration><![CDATA[METHOD Start : BOOL
 VAR_INPUT
-    sTestName   : STRING(80) := '';
     nCategory   : UDINT := 0;
+    sTestName   : STRING(80) := '';
     sCatName    : STRING(60) := '';
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF sTestName <> '' THEN
-    sName := sTestName;
-END_IF
-IF nCategory <> 0 THEN
+        <ST><![CDATA[IF nCategory <> 0 THEN
     nCategoryId := nCategory;
+END_IF
+IF sTestName <> '' THEN
+    sName := sTestName;
 END_IF
 IF sCatName <> '' THEN
     sCategory := sCatName;
@@ -173,7 +173,7 @@ SetSkipped := TRUE;
     <Method Name="Abort" Id="{15000000-0000-4000-8000-000000000007}">
       <Declaration><![CDATA[METHOD Abort : BOOL
 VAR_INPUT
-    sMessage : STRING(255) := 'Test aborted by operator or bus fault.';
+    sMessage : STRING(255) := '';
 END_VAR
 ]]></Declaration>
       <Implementation>
