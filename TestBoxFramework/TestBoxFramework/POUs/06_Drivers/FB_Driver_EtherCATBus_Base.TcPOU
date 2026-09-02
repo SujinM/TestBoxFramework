@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <POU Name="FB_Driver_EtherCATBus_Base" Id="{15000000-0000-4000-8000-000000000095}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK FB_Driver_EtherCATBus_Base
@@ -11,16 +11,16 @@ VAR_INPUT
     nDevState           : UINT := 0;      // E-Bus Device State (%I*)
     nActualSlaveCount   : UINT := 0;      // Actual slaves found (%I*)
     nExpectedSlaveCount : UINT := 0;      // Expected number of slaves
-    nCount              : UDINT := 0;     // Number of configured terminals in aTerminals
+    nCount              : UINT := 0;     // Number of configured terminals in aTerminals
 END_VAR
 VAR_OUTPUT
     xBusHealthy         : BOOL := TRUE;   // TRUE when DevState=0, slave count matches, all terminals OP
     xDevStateOk         : BOOL;           // TRUE when DevState = 0 (Normal)
     xSlaveCountOk       : BOOL;           // TRUE when Actual = Expected
     xAllTerminalsInOp   : BOOL;           // TRUE when all monitored terminals are in state 8 (OP)
-    nTerminalsInOpCount : UDINT;
-    nTerminalsFaultCount: UDINT;
-    nBusFaultCount      : UDINT;          // Alias for fault count
+    nTerminalsInOpCount : UINT;
+    nTerminalsFaultCount: UINT;
+    nBusFaultCount      : UINT;          // Alias for fault count
     sBusFaultTerminals  : STRING(1000);   // Comma-separated list of faulty terminals
     sBusStatus          : STRING(255);
 END_VAR
@@ -88,6 +88,7 @@ END_IF
     <LineIds Name="FB_Driver_EtherCATBus_Base">
       <LineId Id="3" Count="45" />
       <LineId Id="2" Count="0" />
+      <LineId Id="50" Count="1" />
     </LineIds>
   </POU>
 </TcPlcObject>
