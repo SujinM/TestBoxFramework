@@ -113,7 +113,7 @@
     <Compile Include="POUs\05_HMI\FB_HmiLogin.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\06_Drivers\FB_Driver_EtherCATBus.TcPOU">
+    <Compile Include="POUs\06_Drivers\FB_Driver_EtherCATBus_Base.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\MAIN.TcPOU">

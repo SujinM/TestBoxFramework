@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <POU Name="FB_TestReport" Id="{15000000-0000-4000-8000-000000000030}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK FB_TestReport
@@ -27,15 +27,15 @@ VAR_OUTPUT
     sCsvStatus     : STRING(255);
     sDateTime      : STRING(30);
     bDataLoaded    : BOOL; // TRUE if previous records were found and loaded
-    nLoadedCount   : UDINT;
+    nLoadedCount   : UINT;
 END_VAR
 VAR
     xOldWrite      : BOOL;
     xOldLoad       : BOOL;
-    i              : UDINT;
-    nPass          : UDINT;
-    nFail          : UDINT;
-    nAbort         : UDINT;
+    i              : UINT;
+    nPass          : UINT;
+    nFail          : UINT;
+    nAbort         : UINT;
 
     // File I/O Function Blocks (from Tc2_System)
     fbFileOpen     : FB_FileOpen;
@@ -64,7 +64,7 @@ VAR
         eState_Error
     ) := eState_Idle;
 
-    nWriteIndex    : UDINT;
+    nWriteIndex    : UINT;
     sLineBuffer    : STRING(500);
     sRest          : STRING(500);
     sCatName       : STRING(60);
@@ -113,6 +113,80 @@ CASE eState OF
 END_CASE
 ]]></ST>
     </Implementation>
+    <Action Name="ACT_ErrorHandler" Id="{15000000-0000-4000-8000-000000000034}">
+      <Implementation>
+        <ST><![CDATA[IF hFile <> 0 THEN
+    fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
+    IF NOT fbFileClose.bBusy THEN
+        fbFileClose(bExecute := FALSE);
+        hFile := 0;
+    END_IF
+END_IF
+bBusy  := FALSE;
+eState := eState_Idle;
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="ACT_LoadCsv" Id="{15000000-0000-4000-8000-000000000033}">
+      <Implementation>
+        <ST><![CDATA[CASE eState OF
+    eState_Load_Open:
+        fbFileOpen(
+            sNetId   := '',
+            sPathName:= sFilePath,
+            nMode    := FOPEN_MODEREAD OR FOPEN_MODETEXT,
+            ePath    := PATH_GENERIC,
+            bExecute := TRUE
+        );
+
+        IF NOT fbFileOpen.bBusy THEN
+            IF fbFileOpen.bError THEN
+                bBusy       := FALSE;
+                bDataLoaded := FALSE;
+                sCsvStatus  := 'No existing CSV file found. Ready to start new test.';
+                fbFileOpen(bExecute := FALSE);
+                eState      := eState_Idle;
+            ELSE
+                hFile       := fbFileOpen.hFile;
+                fbFileOpen(bExecute := FALSE);
+                eState      := eState_Load_Read;
+            END_IF
+        END_IF
+
+    eState_Load_Read:
+        fbFileGets(sNetId := '', hFile := hFile, bExecute := TRUE);
+        IF NOT fbFileGets.bBusy THEN
+            IF fbFileGets.bError OR fbFileGets.bEOF THEN
+                fbFileGets(bExecute := FALSE);
+                eState := eState_Load_Apply;
+            ELSE
+                sLineBuffer := fbFileGets.sLine;
+                fbFileGets(bExecute := FALSE);
+
+                // Check if line matches sMachineNo
+                IF FIND(sLineBuffer, sMachineNo) > 0 THEN
+                    bDataLoaded := TRUE;
+                    nLoadedCount:= nLoadedCount + 1;
+                END_IF
+            END_IF
+        END_IF
+
+    eState_Load_Apply:
+        sCsvStatus := CONCAT('Loaded records for machine: ', sMachineNo);
+        eState     := eState_Load_Close;
+
+    eState_Load_Close:
+        fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
+        IF NOT fbFileClose.bBusy THEN
+            fbFileClose(bExecute := FALSE);
+            bBusy  := FALSE;
+            bDone  := TRUE;
+            eState := eState_Idle;
+        END_IF
+END_CASE
+]]></ST>
+      </Implementation>
+    </Action>
     <Action Name="ACT_TriggerEvaluation" Id="{15000000-0000-4000-8000-000000000031}">
       <Implementation>
         <ST><![CDATA[IF xWriteCsv AND NOT xOldWrite AND (eState = eState_Idle) THEN
@@ -286,79 +360,25 @@ END_CASE
 ]]></ST>
       </Implementation>
     </Action>
-    <Action Name="ACT_LoadCsv" Id="{15000000-0000-4000-8000-000000000033}">
-      <Implementation>
-        <ST><![CDATA[CASE eState OF
-    eState_Load_Open:
-        fbFileOpen(
-            sNetId   := '',
-            sPathName:= sFilePath,
-            nMode    := FOPEN_MODEREAD OR FOPEN_MODETEXT,
-            ePath    := PATH_GENERIC,
-            bExecute := TRUE
-        );
-
-        IF NOT fbFileOpen.bBusy THEN
-            IF fbFileOpen.bError THEN
-                bBusy       := FALSE;
-                bDataLoaded := FALSE;
-                sCsvStatus  := 'No existing CSV file found. Ready to start new test.';
-                fbFileOpen(bExecute := FALSE);
-                eState      := eState_Idle;
-            ELSE
-                hFile       := fbFileOpen.hFile;
-                fbFileOpen(bExecute := FALSE);
-                eState      := eState_Load_Read;
-            END_IF
-        END_IF
-
-    eState_Load_Read:
-        fbFileGets(sNetId := '', hFile := hFile, bExecute := TRUE);
-        IF NOT fbFileGets.bBusy THEN
-            IF fbFileGets.bError OR fbFileGets.bEOF THEN
-                fbFileGets(bExecute := FALSE);
-                eState := eState_Load_Apply;
-            ELSE
-                sLineBuffer := fbFileGets.sLine;
-                fbFileGets(bExecute := FALSE);
-
-                // Check if line matches sMachineNo
-                IF FIND(sLineBuffer, sMachineNo) > 0 THEN
-                    bDataLoaded := TRUE;
-                    nLoadedCount:= nLoadedCount + 1;
-                END_IF
-            END_IF
-        END_IF
-
-    eState_Load_Apply:
-        sCsvStatus := CONCAT('Loaded records for machine: ', sMachineNo);
-        eState     := eState_Load_Close;
-
-    eState_Load_Close:
-        fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
-        IF NOT fbFileClose.bBusy THEN
-            fbFileClose(bExecute := FALSE);
-            bBusy  := FALSE;
-            bDone  := TRUE;
-            eState := eState_Idle;
-        END_IF
-END_CASE
-]]></ST>
-      </Implementation>
-    </Action>
-    <Action Name="ACT_ErrorHandler" Id="{15000000-0000-4000-8000-000000000034}">
-      <Implementation>
-        <ST><![CDATA[IF hFile <> 0 THEN
-    fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
-    IF NOT fbFileClose.bBusy THEN
-        fbFileClose(bExecute := FALSE);
-        hFile := 0;
-    END_IF
-END_IF
-bBusy  := FALSE;
-eState := eState_Idle;
-]]></ST>
-      </Implementation>
-    </Action>
+    <LineIds Name="FB_TestReport">
+      <LineId Id="3" Count="28" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_TestReport.ACT_ErrorHandler">
+      <LineId Id="2" Count="8" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_TestReport.ACT_LoadCsv">
+      <LineId Id="2" Count="54" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_TestReport.ACT_TriggerEvaluation">
+      <LineId Id="2" Count="53" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_TestReport.ACT_WriteCsv">
+      <LineId Id="2" Count="108" />
+      <LineId Id="1" Count="0" />
+    </LineIds>
   </POU>
 </TcPlcObject>

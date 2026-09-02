@@ -11,7 +11,7 @@ VAR
     Reporter           : FB_TestReport;
     HmiLogin           : FB_HmiLogin;
     HmiPopup           : FB_HmiPopup;
-    Driver_EtherCATBus : FB_Driver_EtherCATBus;
+    Driver_EtherCATBus : FB_Driver_EtherCATBus_Base;
 
     // Framework Data Structs
     HmiControl         : ST_HmiControl;

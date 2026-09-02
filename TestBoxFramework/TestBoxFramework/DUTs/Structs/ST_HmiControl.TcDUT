@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <DUT Name="ST_HmiControl" Id="{13000000-0000-4000-8000-000000000007}">
     <Declaration><![CDATA[TYPE ST_HmiControl :
@@ -24,7 +24,7 @@ STRUCT
     xBtnOperatorAck         : BOOL; // Modal popup confirmation click
 
     // ── Active Step Navigation & Selection ──────────────────────────────────
-    nActiveCategoryId       : UDINT;       // Selected test step / category ID
+    nActiveCategoryId       : UINT;       // Selected test step / category ID
     sActiveCategoryName     : STRING(60);  // Name of active test step
     sStepInstruction        : STRING(255); // Guidance text for operator
     sLastResultMessage      : STRING(255); // Feedback details from last finished test

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <POU Name="FB_TestRunner" Id="{15000000-0000-4000-8000-000000000040}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK FB_TestRunner
@@ -11,29 +11,29 @@
 VAR_INPUT
     xStartAll        : BOOL;                                      // Start sequence from first step
     xSelectStep      : BOOL;                                      // Operator requests specific step
-    nSelectedStepId  : UDINT := 1;                                // Requested step category / ID
+    nSelectedStepId  : UINT := 1;                                // Requested step category / ID
     xAbortAll        : BOOL;                                      // Global abort command
     eLastResult      : E_TestResult := E_TestResult.eResult_None; // Result of active step
     xBusHealthy      : BOOL := TRUE;                              // EtherCAT bus / hardware healthy flag
-    nTotalSteps      : UDINT := 7;                                // Total required steps
-    nPrereqStepId    : UDINT := 1;                                // Mandatory initial step ID (0 = none)
+    nTotalSteps      : UINT := 7;                                // Total required steps
+    nPrereqStepId    : UINT := 1;                                // Mandatory initial step ID (0 = none)
 END_VAR
 VAR_OUTPUT
-    nActiveStepId    : UDINT := 1;
+    nActiveStepId    : UINT := 1;
     bSequenceDone    : BOOL;
     xBlocked         : BOOL; // TRUE if step selected before prerequisite passed
     xPrereqPassed    : BOOL;
     xBusFault        : BOOL; // Pulsed TRUE when bus drops out mid-test
-    nPassCount       : UDINT;
-    nFailCount       : UDINT;
+    nPassCount       : UINT;
+    nFailCount       : UINT;
     rOverallProgress : REAL := 0.0; // Overall progress (0.0% to 100.0%)
     sStatusMessage   : STRING(255);
 END_VAR
 VAR
     xOldStart       : BOOL;
     xOldSelect      : BOOL;
-    i               : UDINT;
-    nCompletedTests : UDINT;
+    i               : UINT;
+    nCompletedTests : UINT;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -159,5 +159,17 @@ ResetSequence := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
+    <LineIds Name="FB_TestRunner">
+      <LineId Id="3" Count="72" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_TestRunner.AddResult">
+      <LineId Id="3" Count="15" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_TestRunner.ResetSequence">
+      <LineId Id="3" Count="9" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
   </POU>
 </TcPlcObject>
