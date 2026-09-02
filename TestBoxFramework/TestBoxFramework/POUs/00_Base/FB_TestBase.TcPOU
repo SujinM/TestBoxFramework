@@ -47,17 +47,17 @@ eResult := stResult.eResult;
     <Method Name="Start" Id="{15000000-0000-4000-8000-000000000002}">
       <Declaration><![CDATA[METHOD Start : BOOL
 VAR_INPUT
-    nCategory   : UDINT := 0;
     sTestName   : STRING(80) := '';
+    nCategory   : UDINT := 0;
     sCatName    : STRING(60) := '';
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF nCategory <> 0 THEN
-    nCategoryId := nCategory;
-END_IF
-IF sTestName <> '' THEN
+        <ST><![CDATA[IF sTestName <> '' THEN
     sName := sTestName;
+END_IF
+IF nCategory <> 0 THEN
+    nCategoryId := nCategory;
 END_IF
 IF sCatName <> '' THEN
     sCategory := sCatName;
