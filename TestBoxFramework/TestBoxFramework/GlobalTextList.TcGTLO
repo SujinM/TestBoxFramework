@@ -16,6 +16,11 @@
               <l n="LanguageTexts" t="ArrayList" />
             </o>
             <o>
+              <v n="TextID">"848"</v>
+              <v n="TextDefault">" SAVE &amp; END SESSION"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
               <v n="TextID">"924"</v>
               <v n="TextDefault">" STORAGE BOX"</v>
               <l n="LanguageTexts" t="ArrayList" />
@@ -41,6 +46,11 @@
               <l n="LanguageTexts" t="ArrayList" />
             </o>
             <o>
+              <v n="TextID">"102"</v>
+              <v n="TextDefault">"ICON"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
               <v n="TextID">"443"</v>
               <v n="TextDefault">"Load Previous Test"</v>
               <l n="LanguageTexts" t="ArrayList" />
@@ -63,6 +73,11 @@
             <o>
               <v n="TextID">"882"</v>
               <v n="TextDefault">"Operator / Inspector Name:"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"442"</v>
+              <v n="TextDefault">"PLC %s"</v>
               <l n="LanguageTexts" t="ArrayList" />
             </o>
             <o>
@@ -111,8 +126,28 @@
               <l n="LanguageTexts" t="ArrayList" />
             </o>
             <o>
+              <v n="TextID">"299"</v>
+              <v n="TextDefault">"TOOL NUMBER"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"879"</v>
+              <v n="TextDefault">"USER"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"983"</v>
+              <v n="TextDefault">"USER :"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
               <v n="TextID">"455"</v>
               <v n="TextDefault">"User Name:"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"995"</v>
+              <v n="TextDefault">"USER👤 "</v>
               <l n="LanguageTexts" t="ArrayList" />
             </o>
             <o>
@@ -121,8 +156,18 @@
               <l n="LanguageTexts" t="ArrayList" />
             </o>
             <o>
+              <v n="TextID">"644"</v>
+              <v n="TextDefault">"⚠️"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
               <v n="TextID">"210"</v>
               <v n="TextDefault">"⟳ REFRESH CSV"</v>
+              <l n="LanguageTexts" t="ArrayList" />
+            </o>
+            <o>
+              <v n="TextID">"519"</v>
+              <v n="TextDefault">"👤 USER"</v>
               <l n="LanguageTexts" t="ArrayList" />
             </o>
           </l>

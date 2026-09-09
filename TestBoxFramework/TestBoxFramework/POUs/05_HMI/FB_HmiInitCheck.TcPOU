@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_HmiInitCheck" Id="{62d9486d-673e-4bec-add6-6296a8f6fd82}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_HmiInitCheck
+// ============================================================================
+// HMI Startup Pre-Verification Supervisor for VISU_InitCheck
+// Evaluates the 3 mandatory system startup checks:
+// 1. Configuration File Loaded              (Lamp_Check_Config)
+// 2. Report Storage & Directory Verified    (Lamp_Check_Path)
+// 3. Hardware & EtherCAT Master Pre-Check   (Lamp_Check_Hardware)
+//
+// Features:
+// - Non-blocking state machine with smooth visual pacing
+// - Real directory verification via Tc2_Utilities.FB_CreateDir
+// - Dynamic live status messaging (Txt_LiveStatus)
+// - Operator retry button handler (Btn_Retry)
+// - Latches bInitDone = TRUE to trigger transition to VISU_LoginModel
+// ============================================================================
+VAR_INPUT
+    bStartInit          : BOOL := TRUE;                // Trigger check sequence on PLC boot
+    bConfigLoaded       : BOOL := TRUE;                // External status: Configuration/Recipe loaded
+    sReportDir          : STRING(255) := 'C:\TestReports'; // Target report directory to verify
+    bHardwareOk         : BOOL := TRUE;                // External status: EtherCAT Master/terminals OK
+    xBtnRetry           : BOOL;                        // Operator button trigger from HMI (Btn_Retry)
+END_VAR
+VAR_OUTPUT
+    // ── 3 Visu Lamp States (drives Lamp_Check_*) ────────────────────────────
+    bCheckConfigOk      : BOOL;                        // Lamp 1: Configuration File Loaded
+    bCheckPathOk        : BOOL;                        // Lamp 2: Report Storage & Directory Verified
+    bCheckHardwareOk    : BOOL;                        // Lamp 3: Hardware & EtherCAT Master Ready
+
+    // ── Live Feedback & Progress (drives Txt_LiveStatus & Progress Bar) ────
+    sStatusMessage      : STRING(255) := 'System pre-checks initialized...';
+    rProgress           : REAL        := 0.0;          // 0.0 to 100.0%
+
+    // ── Execution State & Handshake ─────────────────────────────────────────
+    bInitBusy           : BOOL;                        // TRUE while executing check sequence
+    bInitDone           : BOOL;                        // TRUE when all 3 checks pass -> open Login
+    bInitError          : BOOL;                        // TRUE if any check failed -> show Btn_Retry
+    sErrorDetails       : STRING(255);                 // Specific failure detail message
+    stInitCheck         : ST_HmiInitCheck;             // Mirrored structure for HMI binding
+END_VAR
+VAR
+    rtRetry             : R_TRIG;
+    tonPacer            : TON;                         // Paces visual transitions between checks
+    bFirstScan          : BOOL := TRUE;
+
+    // Directory Verification using Tc2_Utilities
+    fbCreateDir         : FB_CreateDir;
+
+    eStep : (
+        eStep_Idle := 0,
+        eStep_CheckConfig,
+        eStep_CheckConfigPace,
+        eStep_CheckPath,
+        eStep_CheckPathWait,
+        eStep_CheckHardware,
+        eStep_CheckHardwarePace,
+        eStep_AllPassed,
+        eStep_Failed
+    ) := eStep_Idle;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ── 1. Operator Retry Trigger Handling ──────────────────────────────────────
+rtRetry(CLK := xBtnRetry);
+
+IF rtRetry.Q THEN
+    bInitError       := FALSE;
+    bInitDone        := FALSE;
+    bCheckConfigOk   := FALSE;
+    bCheckPathOk     := FALSE;
+    bCheckHardwareOk := FALSE;
+    rProgress        := 5.0;
+    fbCreateDir(bExecute := FALSE);
+    eStep            := eStep_CheckConfig;
+END_IF
+
+// ── 2. Automatic Boot Initialization Trigger ────────────────────────────────
+IF bFirstScan THEN
+    bFirstScan := FALSE;
+    IF bStartInit THEN
+        bInitBusy        := TRUE;
+        bInitDone        := FALSE;
+        bInitError       := FALSE;
+        bCheckConfigOk   := FALSE;
+        bCheckPathOk     := FALSE;
+        bCheckHardwareOk := FALSE;
+        rProgress        := 5.0;
+        sStatusMessage   := 'Starting system pre-verification...';
+        eStep            := eStep_CheckConfig;
+    END_IF
+END_IF
+
+// ── 3. Diagnostic State Machine ─────────────────────────────────────────────
+CASE eStep OF
+
+    eStep_Idle:
+        bInitBusy := FALSE;
+
+    // ── Check 1: Configuration File Loaded ──────────────────────────────────
+    eStep_CheckConfig:
+        bInitBusy      := TRUE;
+        sStatusMessage := 'Step 1/3: Verifying configuration file and parameters...';
+        tonPacer(IN := FALSE);
+
+        IF bConfigLoaded THEN
+            bCheckConfigOk := TRUE;
+            rProgress      := 33.3;
+            eStep          := eStep_CheckConfigPace;
+        ELSE
+            bCheckConfigOk := FALSE;
+            sErrorDetails  := 'Configuration file could not be loaded or parsed.';
+            eStep          := eStep_Failed;
+        END_IF
+
+    eStep_CheckConfigPace:
+        // Visual pacing: Hold lamp green for 350ms so operator sees progress
+        tonPacer(IN := TRUE, PT := T#350MS);
+        IF tonPacer.Q THEN
+            tonPacer(IN := FALSE);
+            eStep := eStep_CheckPath;
+        END_IF
+
+    // ── Check 2: Report Storage & Directory Verification ────────────────────
+    eStep_CheckPath:
+        sStatusMessage := 'Step 2/3: Verifying report storage directory access...';
+        fbCreateDir(
+            sPathName := sReportDir,
+            ePath     := PATH_GENERIC,
+            bExecute  := TRUE
+        );
+        eStep := eStep_CheckPathWait;
+
+    eStep_CheckPathWait:
+        fbCreateDir();
+        IF NOT fbCreateDir.bBusy THEN
+            fbCreateDir(bExecute := FALSE);
+            // 0 = Success (created), 1804 = Directory already exists (valid)
+            IF NOT fbCreateDir.bError OR (fbCreateDir.nErrId = 1804) THEN
+                bCheckPathOk := TRUE;
+                rProgress    := 66.6;
+                eStep        := eStep_CheckHardware;
+            ELSE
+                bCheckPathOk  := FALSE;
+                sErrorDetails := CONCAT('Cannot access or create report directory: ', sReportDir);
+                eStep         := eStep_Failed;
+            END_IF
+        END_IF
+
+    // ── Check 3: Hardware & EtherCAT Master Pre-Check ───────────────────────
+    eStep_CheckHardware:
+        sStatusMessage := 'Step 3/3: Verifying EtherCAT Master and hardware status...';
+        tonPacer(IN := FALSE);
+
+        IF bHardwareOk THEN
+            bCheckHardwareOk := TRUE;
+            rProgress        := 95.0;
+            eStep            := eStep_CheckHardwarePace;
+        ELSE
+            bCheckHardwareOk := FALSE;
+            sErrorDetails    := 'EtherCAT Master reporting bus fault or missing terminals.';
+            eStep            := eStep_Failed;
+        END_IF
+
+    eStep_CheckHardwarePace:
+        // Visual pacing: Hold lamp green for 400ms before finalizing
+        tonPacer(IN := TRUE, PT := T#400MS);
+        IF tonPacer.Q THEN
+            tonPacer(IN := FALSE);
+            eStep := eStep_AllPassed;
+        END_IF
+
+    // ── All 3 Checks Passed Successfully ────────────────────────────────────
+    eStep_AllPassed:
+        bInitBusy      := FALSE;
+        bInitError     := FALSE;
+        bInitDone      := TRUE;
+        rProgress      := 100.0;
+        sStatusMessage := 'All pre-checks passed successfully. Ready for login.';
+        eStep          := eStep_Idle;
+
+    // ── Any Check Failed ────────────────────────────────────────────────────
+    eStep_Failed:
+        bInitBusy      := FALSE;
+        bInitError     := TRUE;
+        bInitDone      := FALSE;
+        sStatusMessage := CONCAT('VERIFICATION FAILED: ', sErrorDetails);
+        eStep          := eStep_Idle;
+
+END_CASE
+
+// ── 4. Mirror Diagnostics to Output Structure ───────────────────────────────
+stInitCheck.bCheckConfigOk   := bCheckConfigOk;
+stInitCheck.bCheckPathOk     := bCheckPathOk;
+stInitCheck.bCheckHardwareOk := bCheckHardwareOk;
+stInitCheck.sStatusMessage   := sStatusMessage;
+stInitCheck.rProgress        := rProgress;
+stInitCheck.bInitBusy        := bInitBusy;
+stInitCheck.bInitDone        := bInitDone;
+stInitCheck.bInitError       := bInitError;
+stInitCheck.sErrorDetails    := sErrorDetails;
+stInitCheck.xBtnRetry        := FALSE; // Automatically clear button pulse
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

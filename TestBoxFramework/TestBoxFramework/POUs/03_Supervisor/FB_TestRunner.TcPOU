@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <POU Name="FB_TestRunner" Id="{15000000-0000-4000-8000-000000000040}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK FB_TestRunner
@@ -21,6 +21,7 @@ END_VAR
 VAR_OUTPUT
     nActiveStepId    : UINT := 1;
     bSequenceDone    : BOOL;
+    xTestRunning     : BOOL; // TRUE while test sequence is actively running
     xBlocked         : BOOL; // TRUE if step selected before prerequisite passed
     xPrereqPassed    : BOOL;
     xBusFault        : BOOL; // Pulsed TRUE when bus drops out mid-test
@@ -41,6 +42,7 @@ END_VAR
 IF xStartAll AND NOT xOldStart THEN
     nActiveStepId                    := 1;
     bSequenceDone                    := FALSE;
+    xTestRunning                     := TRUE;
     xBlocked                         := FALSE;
     xPrereqPassed                    := FALSE;
     rOverallProgress                 := 0.0;
@@ -53,6 +55,7 @@ xOldStart := xStartAll;
 // ── 2. Global Abort ─────────────────────────────────────────────────────────
 IF xAbortAll THEN
     bSequenceDone  := TRUE;
+    xTestRunning   := FALSE;
     sStatusMessage := 'Test sequence aborted by operator.';
 END_IF
 
@@ -106,6 +109,7 @@ IF nCompletedTests = 0 THEN
 ELSIF (nTotalSteps > 0) AND (nCompletedTests >= nTotalSteps) THEN
     rOverallProgress := 100.0;
     bSequenceDone    := TRUE;
+    xTestRunning     := FALSE;
     sStatusMessage   := 'All qualification tests completed.';
 ELSIF nTotalSteps > 0 THEN
     rOverallProgress := (UDINT_TO_REAL(nCompletedTests) / UDINT_TO_REAL(nTotalSteps)) * REAL#100.0;
@@ -148,6 +152,7 @@ AddResult := TRUE;
       <Implementation>
         <ST><![CDATA[nActiveStepId                    := 1;
 bSequenceDone                    := FALSE;
+xTestRunning                     := FALSE;
 xBlocked                         := FALSE;
 xPrereqPassed                    := FALSE;
 rOverallProgress                 := 0.0;

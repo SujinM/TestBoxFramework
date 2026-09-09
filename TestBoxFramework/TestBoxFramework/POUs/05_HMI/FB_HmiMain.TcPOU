@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_HmiMain" Id="{24ecff11-6063-455f-b30b-b07f1fbb48ec}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_HmiMain
+// ============================================================================
+// HMI Master Background & Titlebar Controller
+// Manages:
+// 1. Local system date and time generation.
+// 2. Dual-language selection (English 'en' and German 'de') with visual states.
+// 3. "Save & End Session" titlebar action button once test sequence starts.
+// ============================================================================
+VAR_INPUT
+    bTestRunning            : BOOL;                        // TRUE when test sequence is currently executing
+    sOperatorName           : STRING(50);                  // Active operator username from login
+    sToolNumber             : STRING(50);                  // Active tool/serial under test
+    sVersion                : STRING(30) := 'v1.4.2';      // Software / PLC version string
+END_VAR
+VAR_OUTPUT
+    bSaveEndSessionTriggered: BOOL;                        // Pulsed TRUE when operator clicks [SAVE & END SESSION]
+    eCurrentLanguage        : E_Language := E_Language.eLang_EN;
+    sCurrentLanguageCode    : STRING(5)  := 'en';          // 'en' or 'de'
+END_VAR
+VAR_IN_OUT
+    stMain                  : ST_HmiMain;                  // Reusable structure for VISU_MainBack binding
+END_VAR
+VAR
+    fbGetLocalSystemTime    : FB_LocalSystemTime;
+    sSystemDateTime         : STRING(40);
+    sSystemTime             : STRING(20);
+    sSystemDate             : STRING(20);
+
+    rtLangEn                : R_TRIG;
+    rtLangDe                : R_TRIG;
+    rtSaveEnd               : R_TRIG;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ── 1. Read Local System Date and Time ──────────────────────────────────────
+fbGetLocalSystemTime(
+    bEnable := TRUE,
+    dwCycle := 1
+);
+
+sSystemDateTime := SYSTEMTIME_TO_STRING(fbGetLocalSystemTime.systemTime);
+IF LEN(sSystemDateTime) >= 19 THEN
+    sSystemDate := MID(STR := sSystemDateTime, LEN := 10, POS := 1);
+    sSystemTime := MID(STR := sSystemDateTime, LEN := 8,  POS := 12);
+    
+    stMain.sSystemDate     := sSystemDate;
+    stMain.sSystemTime     := sSystemTime;
+    stMain.sSystemDateTime := sSystemDateTime;
+END_IF
+
+// ── 2. Multi-Language Switch Handling (English / German) ────────────────────
+rtLangEn(CLK := stMain.xBtnLangEn);
+rtLangDe(CLK := stMain.xBtnLangDe);
+
+IF rtLangEn.Q THEN
+    stMain.eCurrentLanguage     := E_Language.eLang_EN;
+    stMain.sCurrentLanguageCode := 'en';
+    stMain.bLangEnActive        := TRUE;
+    stMain.bLangDeActive        := FALSE;
+    stMain.xBtnLangEn           := FALSE;
+ELSIF rtLangDe.Q THEN
+    stMain.eCurrentLanguage     := E_Language.eLang_DE;
+    stMain.sCurrentLanguageCode := 'de';
+    stMain.bLangEnActive        := FALSE;
+    stMain.bLangDeActive        := TRUE;
+    stMain.xBtnLangDe           := FALSE;
+END_IF
+
+eCurrentLanguage     := stMain.eCurrentLanguage;
+sCurrentLanguageCode := stMain.sCurrentLanguageCode;
+
+// ── 3. Test Session Lifecycle & "Save & End Session" Action ─────────────────
+// Once test starts running, latch or reflect the started flag
+IF bTestRunning THEN
+    stMain.bTestStarted := TRUE;
+END_IF
+
+// Operator clicks "SAVE & END SESSION"
+rtSaveEnd(CLK := stMain.xBtnSaveEndSession);
+bSaveEndSessionTriggered := FALSE;
+stMain.bSaveEndSessionTriggered := FALSE;
+
+IF rtSaveEnd.Q AND stMain.bTestStarted THEN
+    bSaveEndSessionTriggered := TRUE;
+    stMain.bSaveEndSessionTriggered := TRUE;
+    stMain.xBtnSaveEndSession := FALSE;
+    // Session concludes: flag will be reset by sequence supervisor upon reset
+END_IF
+
+// ── 4. Mirror Header Context Information ────────────────────────────────────
+IF sVersion <> '' THEN
+    stMain.sPlcVersion := sVersion;
+END_IF
+IF sOperatorName <> '' THEN
+    stMain.sOperatorName := sOperatorName;
+END_IF
+IF sToolNumber <> '' THEN
+    stMain.sToolNumber := sToolNumber;
+END_IF
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

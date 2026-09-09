@@ -11,6 +11,8 @@ VAR
     Reporter           : FB_TestReport;
     HmiLogin           : FB_HmiLogin;
     HmiPopup           : FB_HmiPopup;
+    HmiInitCheck       : FB_HmiInitCheck;
+    HmiMain            : FB_HmiMain;
     Driver_EtherCATBus : FB_Driver_EtherCATBus_Base;
 
     // Framework Data Structs
@@ -20,16 +22,44 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[// 0. Language Management Execution (English 'en' / German 'de')
-LanguageMgr(
-    eSetLanguage := HmiControl.eSelectedLanguage,
-    xBtnSetEn    := HmiControl.xBtnLangEn,
-    xBtnSetDe    := HmiControl.xBtnLangDe
+      <ST><![CDATA[// 0. Master Background & Titlebar Supervisor (VISU_MainBack)
+HmiMain(
+    bTestRunning  := Runner.xTestRunning,
+    sOperatorName := HmiControl.Login.sUserName,
+    sToolNumber   := HmiControl.Login.sToolNumber,
+    stMain        := HmiControl.Main
 );
-HmiControl.eSelectedLanguage     := LanguageMgr.eCurrentLanguage;
-HmiControl.sSelectedLanguageCode := LanguageMgr.sCurrentLanguageCode;
 
-// 1. System Boot & Folder Initializer
+// Titlebar "Save & End Session" Action Handling
+IF HmiMain.bSaveEndSessionTriggered THEN
+    HmiControl.xBtnSaveCsv := TRUE;     // Trigger CSV report save
+    HmiControl.Login.bLoggedIn := FALSE;// Conclude session
+    HmiControl.Login.bLoginWindowVisible := TRUE; // Prompt login again
+    HmiControl.Main.bTestStarted := FALSE;
+END_IF
+
+// Multi-Language Management Synchronization (English 'en' / German 'de')
+LanguageMgr(
+    eSetLanguage := HmiControl.Main.eCurrentLanguage,
+    xBtnSetEn    := HmiControl.Main.xBtnLangEn,
+    xBtnSetDe    := HmiControl.Main.xBtnLangDe
+);
+HmiControl.eSelectedLanguage         := LanguageMgr.eCurrentLanguage;
+HmiControl.sSelectedLanguageCode     := LanguageMgr.sCurrentLanguageCode;
+HmiControl.Main.eCurrentLanguage     := LanguageMgr.eCurrentLanguage;
+HmiControl.Main.sCurrentLanguageCode := LanguageMgr.sCurrentLanguageCode;
+
+// 1. Startup 3-Point Pre-Verification Supervisor (VISU_InitCheck)
+HmiInitCheck(
+    bStartInit    := TRUE,
+    bConfigLoaded := TRUE,
+    sReportDir    := 'C:\TestReports',
+    bHardwareOk   := HmiControl.xBusHealthy,
+    xBtnRetry     := HmiControl.InitCheck.xBtnRetry
+);
+HmiControl.InitCheck := HmiInitCheck.stInitCheck;
+
+// 2. System Boot & Folder Initializer
 SystemInit(
     sReportDir := 'C:\TestReports',
     sLogsDir   := 'C:\TestReports\Logs',
@@ -49,7 +79,8 @@ Runner(
     nSelectedStepId := HmiControl.nActiveCategoryId,
     xAbortAll       := HmiControl.xBtnAbort,
     eLastResult     := HmiControl.eActiveResult,
-    xBusHealthy     := HmiControl.xBusHealthy
+    xBusHealthy     := HmiControl.xBusHealthy,
+    xTestRunning    => HmiControl.xTestRunning
 );
 
 // 4. CSV Report & Data Manager

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="ST_HmiInitCheck" Id="{13000000-0000-4000-8000-000000000008}">
+    <Declaration><![CDATA[TYPE ST_HmiInitCheck :
+STRUCT
+    // ── 3 Verification Lamp Indicators (drives Lamp_Check_*) ─────────────────
+    bCheckConfigOk      : BOOL;                        // Check 1: Configuration File Loaded (Lamp_Check_Config)
+    bCheckPathOk        : BOOL;                        // Check 2: Report Storage & Directory Verified (Lamp_Check_Path)
+    bCheckHardwareOk    : BOOL;                        // Check 3: Hardware & EtherCAT Master Ready (Lamp_Check_Hardware)
+
+    // ── Live Feedback & Progress (drives Txt_LiveStatus & Progress Bar) ────
+    sStatusMessage      : STRING(255) := 'System pre-checks initialized...';
+    rProgress           : REAL        := 0.0;          // 0.0 to 100.0%
+
+    // ── Operator Controls (drives Btn_Retry) ────────────────────────────────
+    xBtnRetry           : BOOL;                        // Retry verification button
+
+    // ── State & Handshake ───────────────────────────────────────────────────
+    bInitBusy           : BOOL;                        // TRUE while verification checks are running
+    bInitDone           : BOOL;                        // TRUE when all 3 checks pass -> trigger Login window
+    bInitError          : BOOL;                        // TRUE if any check failed -> reveal Btn_Retry
+    sErrorDetails       : STRING(255);                 // Specific failure detail message
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

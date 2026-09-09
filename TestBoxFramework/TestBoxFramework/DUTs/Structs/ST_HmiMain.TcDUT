@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <DUT Name="ST_HmiMain" Id="{22ba109d-e4e4-41a5-9a40-443a84b9cc7d}">
+    <Declaration><![CDATA[TYPE ST_HmiMain :
+STRUCT
+    // ── System Date & Time Display ───────────────────────────────────────────
+    sSystemDate             : STRING(20);  // Formatted date string (e.g. '2026-09-09')
+    sSystemTime             : STRING(20);  // Formatted time string (e.g. '13:55:00')
+    sSystemDateTime         : STRING(40);  // Full timestamp string
+
+    // ── Header Titlebar Information ──────────────────────────────────────────
+    sPlcVersion             : STRING(30)  := 'v1.4.2';
+    sMainTitle              : STRING(80)  := 'STORAGE PANEL TEST BENCH';
+    sSubTitle               : STRING(80)  := 'AUTOMATED QUALITY & ELECTRICAL VERIFICATION';
+    sOperatorName           : STRING(50)  := 'Operator_1';
+    sToolNumber             : STRING(50)  := 'TEST-2026-001';
+
+    // ── Multi-Language Selection ─────────────────────────────────────────────
+    eCurrentLanguage        : E_Language  := E_Language.eLang_EN;
+    sCurrentLanguageCode    : STRING(5)   := 'en'; // 'en' or 'de'
+    xBtnLangEn              : BOOL;                // Button: switch to English
+    xBtnLangDe              : BOOL;                // Button: switch to German
+    bLangEnActive           : BOOL        := TRUE; // TRUE when English is selected (for visual button highlight)
+    bLangDeActive           : BOOL        := FALSE;// TRUE when German is selected (for visual button highlight)
+
+    // ── Session & Test Control (Titlebar Action) ──────────────────────────────
+    bTestStarted            : BOOL        := FALSE;// TRUE once test sequence has started (controls Save & End button visibility)
+    xBtnSaveEndSession      : BOOL;                // Button: "SAVE & END SESSION"
+    bSaveEndSessionTriggered: BOOL;                // Pulsed TRUE when operator triggers save & end
+    bHideNavigation         : BOOL        := FALSE;// TRUE during init check or modal dialogs
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>
