@@ -65,8 +65,8 @@ CASE eState OF
         );
         IF NOT fbCreateBaseDir.bBusy THEN
             fbCreateBaseDir(bExecute := FALSE);
-            // Error 1804 (already exists) or 0 (success) are both valid
-            IF NOT fbCreateBaseDir.bError OR (fbCreateBaseDir.nErrId = 1804) THEN
+            // Error 1804 (already exists), 1827 (directory exists / access denied on re-creation), or 0 (success) are valid
+            IF NOT fbCreateBaseDir.bError OR (fbCreateBaseDir.nErrId = 1804) OR (fbCreateBaseDir.nErrId = 1827) THEN
                 eState      := E_InitState.eInit_CreateLogsDir;
                 sInitStatus := 'Creating/Verifying logs directory...';
             ELSE
@@ -84,7 +84,7 @@ CASE eState OF
         );
         IF NOT fbCreateLogsDir.bBusy THEN
             fbCreateLogsDir(bExecute := FALSE);
-            IF NOT fbCreateLogsDir.bError OR (fbCreateLogsDir.nErrId = 1804) THEN
+            IF NOT fbCreateLogsDir.bError OR (fbCreateLogsDir.nErrId = 1804) OR (fbCreateLogsDir.nErrId = 1827) THEN
                 eState      := E_InitState.eInit_CheckCsvFile;
                 sInitStatus := 'Checking test report database...';
             ELSE

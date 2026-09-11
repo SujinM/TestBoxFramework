@@ -136,8 +136,8 @@ CASE eStep OF
         fbCreateDir();
         IF NOT fbCreateDir.bBusy THEN
             fbCreateDir(bExecute := FALSE);
-            // 0 = Success (created), 1804 = Directory already exists (valid)
-            IF NOT fbCreateDir.bError OR (fbCreateDir.nErrId = 1804) THEN
+            // 0 = Success (created), 1804 = Directory already exists, 1827 = Access denied / already exists (valid)
+            IF NOT fbCreateDir.bError OR (fbCreateDir.nErrId = 1804) OR (fbCreateDir.nErrId = 1827) THEN
                 bCheckPathOk := TRUE;
                 rProgress    := 66.6;
                 eStep        := eStep_CheckHardware;
