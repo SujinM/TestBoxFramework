@@ -13,6 +13,7 @@ STRUCT
     // ── Mode Selection Checkboxes (Mutually exclusive) ─────────────────────
     bOptStartNewTest        : BOOL        := TRUE;          // Checkbox: "Start New Test" (Initializes sequence)
     bOptLoadPreviousTest    : BOOL        := FALSE;         // Checkbox: "Load Previous Test" (Loads from CSV & resumes)
+	sToolIndexDisplay       : STRING(20)  := '';            // Formatted stepper pill, e.g. '[1/5]'
 
     // ── Previous Tool Dropdown List & Selection ─────────────────────────────
     aPreviousToolList       : ARRAY[1..50] OF STRING(50);   // Unique tool/machine numbers scanned from CSV

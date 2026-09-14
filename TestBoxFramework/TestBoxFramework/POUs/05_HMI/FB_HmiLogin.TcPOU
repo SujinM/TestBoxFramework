@@ -132,6 +132,14 @@ IF stLogin.bOptLoadPreviousTest THEN
         stLogin.sSelectedUserName   := '';
         stLogin.nSelectedToolIndex  := 1;
     END_IF;
+END_IF;
+
+// Formatted stepper pill, e.g. '[1/5]'
+IF stLogin.nPreviousToolCount > 0 THEN
+    stLogin.sToolIndexDisplay := CONCAT('[', CONCAT(INT_TO_STRING(stLogin.nSelectedToolIndex), 
+                                 CONCAT('/', CONCAT(UDINT_TO_STRING(stLogin.nPreviousToolCount), ']'))));
+ELSE
+    stLogin.sToolIndexDisplay := '';
 END_IF;]]></ST>
       </Implementation>
     </Action>
@@ -306,6 +314,9 @@ END_CASE
       <LineId Id="55" Count="40" />
       <LineId Id="113" Count="19" />
       <LineId Id="1" Count="0" />
+      <LineId Id="140" Count="0" />
+      <LineId Id="134" Count="5" />
+      <LineId Id="133" Count="0" />
     </LineIds>
     <LineIds Name="FB_HmiLogin.ACT_DataMirror">
       <LineId Id="2" Count="2" />

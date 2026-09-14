@@ -28,6 +28,10 @@ STRUCT
     xBtnSaveEndSession      : BOOL;                // Button: "SAVE & END SESSION"
     bSaveEndSessionTriggered: BOOL;                // Pulsed TRUE when operator triggers save & end
     bHideNavigation         : BOOL        := FALSE;// TRUE during init check or modal dialogs
+	
+	// ── Header Status Indicators ─────────────────────────────────────────────
+    bHardwareOk             : BOOL        := TRUE; // TRUE = Online / Healthy, FALSE = Offline
+    bLoggedIn               : BOOL        := FALSE;// TRUE = Operator logged in (reveals operator name & tool)
 END_STRUCT
 END_TYPE
 ]]></Declaration>
