@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <POU Name="FB_HmiMain" Id="{24ecff11-6063-455f-b30b-b07f1fbb48ec}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK FB_HmiMain
@@ -13,7 +13,9 @@ VAR_INPUT
     bTestRunning            : BOOL;                        // TRUE when test sequence is currently executing
     sOperatorName           : STRING(50);                  // Active operator username from login
     sToolNumber             : STRING(50);                  // Active tool/serial under test
-    sVersion                : STRING(30) := 'v1.4.2';      // Software / PLC version string
+    sVersion                : STRING(30) := 'v1.0.0';      // Software / PLC version string
+	sMainTitle              : STRING(80)  := 'PANEL';
+    sSubTitle               : STRING(80)  := 'TEST EQUIPMENT';
 END_VAR
 VAR_OUTPUT
     bSaveEndSessionTriggered: BOOL;                        // Pulsed TRUE when operator clicks [SAVE & END SESSION]
@@ -100,7 +102,18 @@ END_IF
 IF sToolNumber <> '' THEN
     stMain.sToolNumber := sToolNumber;
 END_IF
+IF sMainTitle <> '' THEN
+	stMain.sMainTitle := sMainTitle;
+END_IF
+IF sSubTitle <> '' THEN
+	stMain.sSubTitle := sSubTitle;
+END_IF
 ]]></ST>
     </Implementation>
+    <LineIds Name="FB_HmiMain">
+      <LineId Id="3" Count="64" />
+      <LineId Id="102" Count="5" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
   </POU>
 </TcPlcObject>

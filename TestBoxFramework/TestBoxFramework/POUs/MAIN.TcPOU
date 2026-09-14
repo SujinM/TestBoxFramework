@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <POU Name="MAIN" Id="{15000000-0000-4000-8000-000000000100}" SpecialFunc="None">
     <Declaration><![CDATA[PROGRAM MAIN
@@ -14,6 +14,7 @@ VAR
     HmiInitCheck       : FB_HmiInitCheck;
     HmiMain            : FB_HmiMain;
     Driver_EtherCATBus : FB_Driver_EtherCATBus_Base;
+	Driver_EtherCATBus1 : FB_Driver_EtherCATBus_Base1;
 
     // Framework Data Structs
     HmiControl         : ST_HmiControl;
@@ -114,7 +115,20 @@ Driver_EtherCATBus(
     aTerminals          := aTerminals,
     xBusHealthy         => HmiControl.xBusHealthy
 );
+
+Driver_EtherCATBus1(
+    nExpectedSlaveCount := 32,
+    nDevState           := 0,
+    xBusHealthy         => HmiControl.xBusHealthy
+);
 ]]></ST>
     </Implementation>
+    <LineIds Name="MAIN">
+      <LineId Id="3" Count="91" />
+      <LineId Id="115" Count="0" />
+      <LineId Id="124" Count="3" />
+      <LineId Id="114" Count="0" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
   </POU>
 </TcPlcObject>

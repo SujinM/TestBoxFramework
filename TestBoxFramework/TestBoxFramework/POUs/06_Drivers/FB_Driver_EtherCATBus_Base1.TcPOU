@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_Driver_EtherCATBus_Base1" Id="{15000000-0000-4000-8000-000000000096}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_Driver_EtherCATBus_Base1
+// ============================================================================
+// Generic Live EtherCAT Bus Diagnostic Supervisor (V2)
+// Powered by FB_EcTopologyState from CT_Auxiliary library.
+//
+// Evaluates and provides:
+//   1. Master State:    Operational status, Master DevState, frames per sec, lost frames
+//   2. Slave State:     Dynamic topology discovery, slave count, per-slave states & CRCs
+//   3. BusHealth State: Overall composite health for automated testing & UI supervision
+//
+// Reusable across multiple test benches (Furnace, LoadingBox, StoragePanel, etc.)
+// ============================================================================
+VAR_INPUT
+    I_nAmsNetIdMaster          : AMSNETID;      // Optional: Pass Master AMS Net ID in code
+    sNetIdMaster               : STRING := '';  // Optional: AMS Net ID string (e.g. '192.168.1.1.1.1')
+    tRefreshTime               : TIME := T#1S;  // Topology query refresh rate
+    nExpectedSlaveCount        : UINT := 0;     // Expected slaves (0 = count verification ignored)
+    nDevState                  : UINT := 0;     // External E-Bus Master DevState (%I*)
+    bEnable                    : BOOL := TRUE;  // Enable diagnostic supervision
+END_VAR
+VAR_OUTPUT
+    // ── Overall Bus Health State ─────────────────────────────────────────────
+    xBusHealthy         : BOOL := FALSE;  // TRUE when Master in OP, all slaves in OP, no errors
+    sBusStatus          : STRING(255);    // Descriptive diagnostic status text for logs & UI
+    xBusy               : BOOL;           // Diagnostic query is currently busy
+    xError              : BOOL;           // Topology FB encountered an ADS / system error
+    nErrId              : UDINT;          // ADS Error code from FB_EcTopologyState
+
+    // ── Master State ────────────────────────────────────────────────────────
+    xMasterOk           : BOOL;           // TRUE when Master in OP and DevState = 0
+    sMasterState        : STRING := 'INIT';// Master state string ('OP', 'SAFEOP', 'PREOP', 'INIT')
+    eMasterState        : E_MasterStates; // Master state enum
+    xDevStateOk         : BOOL;           // TRUE when nDevState = 0
+    nMasterDevState     : UINT;           // Current master DevState
+    stMasterData        : ST_MasterData;  // State, LostFrames, FPS, QueuedFrames
+
+    // ── Slave State ─────────────────────────────────────────────────────────
+    xAllSlavesInOp      : BOOL;           // TRUE when all discovered slaves are in OP
+    nActualSlaveCount   : UINT;           // Number of slaves discovered on the bus
+    xSlaveCountOk       : BOOL;           // TRUE when Actual = Expected (or Expected = 0)
+    nSlavesInOpCount    : UINT;           // Count of slaves confirmed in OP state
+    nSlavesFaultCount   : UINT;           // Count of slaves not in OP or in error
+    sBusFaultTerminals  : STRING(1000);   // Comma-separated list of faulty slaves/terminals
+    astSlaveData        : ARRAY [0..EC_MAX_SLAVES] OF ST_SlaveData; // Full slave table
+    bAnyCrcError        : BOOL;           // TRUE if any slave reported CRC error > 0
+
+    // ── Aliases for UI & TestRunner Compatibility ───────────────────────────
+    xAllTerminalsInOp   : BOOL;           // Alias for xAllSlavesInOp
+    nTerminalsInOpCount : UINT;           // Alias for nSlavesInOpCount
+    nTerminalsFaultCount: UINT;           // Alias for nSlavesFaultCount
+    nBusFaultCount      : UINT;           // Alias for nSlavesFaultCount
+
+    // ── Embedded Topology Engine (Direct Visu Binding) ──────────────────────
+    fbTopologyState     : FB_EcTopologyState; // Exposed for HMI frame 'fbTopologyReference'
+END_VAR
+VAR
+    iSlave              : DINT;
+    bMasterIsOp         : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT bEnable THEN
+    xBusHealthy := FALSE;
+    sBusStatus  := 'EtherCAT Bus Supervision Disabled.';
+    RETURN;
+END_IF
+
+// ── 1. Resolve Master AMS Net ID & Trigger Topology Block ───────────────────
+// If NetID is provided in code (as string or struct), assign it.
+// Otherwise, fbTopologyState.I_nAmsNetIdMaster retains its link from the I/O tree (%I*).
+IF sNetIdMaster <> '' THEN
+    fbTopologyState.I_nAmsNetIdMaster := F_ScanAmsNetIds(sNetIdMaster);
+ELSIF F_CreateAmsNetId(I_nAmsNetIdMaster) <> '' THEN
+    fbTopologyState.I_nAmsNetIdMaster := I_nAmsNetIdMaster;
+END_IF
+
+// Call the library function block cyclically
+fbTopologyState(
+    I_tRefreshTime := tRefreshTime
+);
+
+xBusy  := fbTopologyState.Q_bBusy;
+xError := fbTopologyState.Q_bError;
+nErrId := fbTopologyState.Q_nErrId;
+
+// ── 2. Master State Evaluation ──────────────────────────────────────────────
+stMasterData    := fbTopologyState.Q_stMasterData;
+sMasterState    := stMasterData.State;
+xDevStateOk     := (nDevState = 0);
+nMasterDevState := nDevState;
+
+IF sMasterState = 'OP' THEN
+    eMasterState := E_MasterStates.OP;
+    bMasterIsOp  := TRUE;
+ELSIF sMasterState = 'SAFEOP' THEN
+    eMasterState := E_MasterStates.SAFEOP;
+    bMasterIsOp  := FALSE;
+ELSIF sMasterState = 'PREOP' THEN
+    eMasterState := E_MasterStates.PREOP;
+    bMasterIsOp  := FALSE;
+ELSIF sMasterState = 'INIT' THEN
+    eMasterState := E_MasterStates.INIT;
+    bMasterIsOp  := FALSE;
+ELSIF sMasterState = 'BOOT' THEN
+    eMasterState := E_MasterStates.BOOT;
+    bMasterIsOp  := FALSE;
+ELSE
+    eMasterState := E_MasterStates.UNDEFINED;
+    bMasterIsOp  := FALSE;
+END_IF
+
+xMasterOk := bMasterIsOp AND xDevStateOk AND (NOT xError);
+
+// ── 3. Slave State Evaluation from FB_EcTopologyState ───────────────────────
+astSlaveData       := fbTopologyState.Q_astSlaveData;
+nActualSlaveCount  := 0;
+nSlavesInOpCount   := 0;
+nSlavesFaultCount  := 0;
+sBusFaultTerminals := '';
+bAnyCrcError       := FALSE;
+
+FOR iSlave := 0 TO TO_DINT(EC_MAX_SLAVES) DO
+    // Empty slave entry marks end of configured/discovered slaves
+    IF astSlaveData[iSlave].No = '' THEN
+        EXIT;
+    END_IF
+
+    nActualSlaveCount := nActualSlaveCount + 1;
+
+    // Any state other than 'OP' is considered an error state
+    IF astSlaveData[iSlave].State = 'OP' THEN
+        nSlavesInOpCount := nSlavesInOpCount + 1;
+    ELSE
+        nSlavesFaultCount := nSlavesFaultCount + 1;
+        IF nSlavesFaultCount > 1 THEN
+            sBusFaultTerminals := CONCAT(sBusFaultTerminals, ', ');
+        END_IF
+        IF astSlaveData[iSlave].Name <> '' THEN
+            sBusFaultTerminals := CONCAT(sBusFaultTerminals, astSlaveData[iSlave].Name);
+        ELSE
+            sBusFaultTerminals := CONCAT(sBusFaultTerminals, CONCAT('Slave@', astSlaveData[iSlave].Addr));
+        END_IF
+        sBusFaultTerminals := CONCAT(sBusFaultTerminals, CONCAT('(', CONCAT(astSlaveData[iSlave].State, ')')));
+    END_IF
+
+    // CRC error check
+    IF (astSlaveData[iSlave].CRC <> '') AND (astSlaveData[iSlave].CRC <> '0') THEN
+        bAnyCrcError := TRUE;
+    END_IF
+END_FOR
+
+xAllSlavesInOp := (nActualSlaveCount > 0) AND (nSlavesFaultCount = 0);
+
+// Slave Count Match
+IF nExpectedSlaveCount > 0 THEN
+    xSlaveCountOk := (nActualSlaveCount = nExpectedSlaveCount);
+ELSE
+    xSlaveCountOk := (nActualSlaveCount > 0);
+END_IF
+
+// ── 4. Terminal Output Aliases for UI & TestRunner Compatibility ───────────
+xAllTerminalsInOp    := xAllSlavesInOp;
+nTerminalsInOpCount  := nSlavesInOpCount;
+nTerminalsFaultCount := nSlavesFaultCount;
+nBusFaultCount       := nSlavesFaultCount;
+
+// ── 5. Overall BusHealth State Synthesis ────────────────────────────────────
+xBusHealthy := xMasterOk AND xSlaveCountOk AND xAllSlavesInOp AND (nSlavesFaultCount = 0);
+
+// Formulate descriptive Bus Status string
+IF xBusHealthy THEN
+    sBusStatus := CONCAT('EtherCAT Bus Healthy: Master in OP, all ', CONCAT(UINT_TO_STRING(nActualSlaveCount), ' slaves in OP.'));
+ELSIF NOT xMasterOk THEN
+    IF NOT xDevStateOk THEN
+        sBusStatus := CONCAT('EtherCAT Bus Error: Master DevState = ', UINT_TO_STRING(nDevState));
+    ELSIF sMasterState <> 'OP' THEN
+        sBusStatus := CONCAT('EtherCAT Bus Error: Master in ', CONCAT(sMasterState, ' state (expected OP).'));
+    ELSE
+        sBusStatus := CONCAT('EtherCAT Bus Error: Diagnostic error code ', UDINT_TO_STRING(nErrId));
+    END_IF
+ELSIF NOT xSlaveCountOk THEN
+    sBusStatus := CONCAT('EtherCAT Slave Count Mismatch: Expected ', CONCAT(UINT_TO_STRING(nExpectedSlaveCount), CONCAT(', Found ', UINT_TO_STRING(nActualSlaveCount))));
+ELSIF NOT xAllSlavesInOp THEN
+    sBusStatus := CONCAT('EtherCAT Slave Fault: ', sBusFaultTerminals);
+ELSE
+    sBusStatus := 'EtherCAT Bus Not Ready.';
+END_IF
+]]></ST>
+    </Implementation>
+    <LineIds Name="FB_Driver_EtherCATBus_Base1">
+      <LineId Id="1" Count="0" />
+      <LineId Id="4" Count="22" />
+      <LineId Id="183" Count="1" />
+      <LineId Id="27" Count="0" />
+      <LineId Id="30" Count="93" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

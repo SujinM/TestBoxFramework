@@ -4,23 +4,43 @@
     <XmlArchive>
       <Data>
         <o xml:space="preserve" t="ImagePoolObject">
-          <v n="UniqueIdGenerator">"4"</v>
+          <v n="UniqueIdGenerator">"18"</v>
           <l n="BitmapPool" t="ArrayList" cet="ImagePoolItem">
             <o>
               <v n="BitmapID">"PQMAX_LOGO"</v>
               <v n="FileID">"5ce3da45-db07-42e7-a21c-a00fff4ed8f6|VISUs\Images\c.PLASMA_QMAX.png"</v>
-              <v n="ItemID">1</v>
+              <v n="ItemID">5</v>
+            </o>
+            <o>
+              <v n="BitmapID">"ICON_SUCCESS"</v>
+              <v n="FileID">"5ce3da45-db07-42e7-a21c-a00fff4ed8f6|VISUs\Images\LED_BlueInfo_48.png"</v>
+              <v n="ItemID">6</v>
+            </o>
+            <o>
+              <v n="BitmapID">"ICON_ERROR"</v>
+              <v n="FileID">"5ce3da45-db07-42e7-a21c-a00fff4ed8f6|VISUs\Images\LED_RedCross_48.png"</v>
+              <v n="ItemID">7</v>
+            </o>
+            <o>
+              <v n="BitmapID">"ICON_CONFIRM"</v>
+              <v n="FileID">"5ce3da45-db07-42e7-a21c-a00fff4ed8f6|VISUs\Images\LED_WhiteQuestion_48.png"</v>
+              <v n="ItemID">9</v>
+            </o>
+            <o>
+              <v n="BitmapID">"ICON_WARNING"</v>
+              <v n="FileID">"5ce3da45-db07-42e7-a21c-a00fff4ed8f6|VISUs\Images\LED_YellowWarning_48.png"</v>
+              <v n="ItemID">11</v>
             </o>
             <o>
               <v n="BitmapID">""</v>
               <v n="FileID">""</v>
-              <v n="ItemID">2</v>
+              <v n="ItemID">13</v>
             </o>
           </l>
           <v n="GuidInit">{f0d02822-675d-40be-b1af-f5bf083ab98f}</v>
           <v n="GuidReInit">{e080a2b8-b2d4-4d14-98d7-1d981993d590}</v>
           <v n="GuidExitX">{d44cef61-b193-4b3e-b6d2-d212ae71c802}</v>
-          <v n="ValidIds">false</v>
+          <v n="ValidIds">true</v>
         </o>
       </Data>
       <TypeList>

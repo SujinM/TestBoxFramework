@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <DUT Name="ST_HmiLogin" Id="{13000000-0000-4000-8000-000000000006}">
     <Declaration><![CDATA[TYPE ST_HmiLogin :
@@ -6,6 +6,9 @@ STRUCT
     // ── User Input Fields ───────────────────────────────────────────────────
     sUserName               : STRING(50)  := 'Operator_1';  // Inspector / Operator Username
     sToolNumber             : STRING(50)  := 'TEST-2026-001';// Tool / Machine Number (typed or selected)
+	
+	xBtnPrevTool 			: BOOL; // Button: "PREV" tool in stepper
+	xBtnNextTool 			: BOOL; // Button: "NEXT" tool in stepper
 
     // ── Mode Selection Checkboxes (Mutually exclusive) ─────────────────────
     bOptStartNewTest        : BOOL        := TRUE;          // Checkbox: "Start New Test" (Initializes sequence)
@@ -13,9 +16,11 @@ STRUCT
 
     // ── Previous Tool Dropdown List & Selection ─────────────────────────────
     aPreviousToolList       : ARRAY[1..50] OF STRING(50);   // Unique tool/machine numbers scanned from CSV
+	aPreviousUserList       : ARRAY[1..50] OF STRING(50);
     nPreviousToolCount      : UDINT       := 0;             // Number of unique tools found
     nSelectedToolIndex      : INT         := 1;             // Selected index from HMI Combobox/Dropdown (1..nPreviousToolCount)
     sSelectedToolNumber     : STRING(50)  := '';            // Tool number corresponding to selected index
+	sSelectedUserName       : STRING(50)  := '';
 
     // ── Operator Action Buttons ─────────────────────────────────────────────
     xBtnLoginStart          : BOOL;                         // Button: "START TEST" on login screen

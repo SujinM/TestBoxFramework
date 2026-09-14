@@ -1,5 +1,25 @@
 <?xml version="1.0"?>
 <TcSmProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4024.42">
+	<DataTypes>
+		<DataType>
+			<Name GUID="{18071995-0000-0000-0000-000000000041}" TcBaseType="true" HideSubItems="true" CName="AmsNetId">AMSNETID</Name>
+			<BitSize>48</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>0</LBound>
+				<Elements>6</Elements>
+			</ArrayInfo>
+			<Format>
+				<Printf>%d.%d.%d.%d.%d.%d</Printf>
+				<Parameter>[0]</Parameter>
+				<Parameter>[1]</Parameter>
+				<Parameter>[2]</Parameter>
+				<Parameter>[3]</Parameter>
+				<Parameter>[4]</Parameter>
+				<Parameter>[5]</Parameter>
+			</Format>
+		</DataType>
+	</DataTypes>
 	<Project ProjectGUID="{C7DFF15C-E63B-4D70-A018-014522630222}" TargetNetId="10.108.21.80.1.1" ShowHideConfigurations="#x106">
 		<System>
 			<Tasks>
@@ -10,9 +30,17 @@
 		</System>
 		<Plc>
 			<Project GUID="{A8206C98-3803-4090-8B02-354E33B5AD58}" Name="TestBoxFramework" PrjFilePath="TestBoxFramework\TestBoxFramework.plcproj" TmcFilePath="TestBoxFramework\TestBoxFramework.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="TestBoxFramework\TestBoxFramework.tmc" TmcHash="{EAEEB9B0-317E-B2ED-02D2-1AE8914B56AA}">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="TestBoxFramework\TestBoxFramework.tmc" TmcHash="{5F75DD30-DD6B-F2FA-9E25-A38CB473343E}">
 					<Name>TestBoxFramework Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
+					<Vars VarGrpType="1">
+						<Name>PlcTask Inputs</Name>
+						<Var>
+							<Name>MAIN.Driver_EtherCATBus1.fbTopologyState.I_nAmsNetIdMaster</Name>
+							<Comment><![CDATA[ AMS Net ID of EtherCAT master]]></Comment>
+							<Type GUID="{18071995-0000-0000-0000-000000000041}">AMSNETID</Type>
+						</Var>
+					</Vars>
 					<Contexts>
 						<Context>
 							<Id NeedCalleeCall="true">0</Id>

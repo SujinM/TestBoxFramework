@@ -49,6 +49,7 @@ VAR
     nComma2             : INT;
     i                   : UDINT;
     bFound              : BOOL;
+	sExtractedUser: STRING(50);
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -70,35 +71,68 @@ ACT_DataMirror();
     </Implementation>
     <Action Name="ACT_CheckboxHandling" Id="{15000000-0000-4000-8000-000000000082}">
       <Implementation>
-        <ST><![CDATA[IF stLogin.bOptStartNewTest AND NOT bOldOptNew THEN
+        <ST><![CDATA[// ── 1. Checkbox Mutual Exclusivity & Auto-Scan Trigger ───────────────────────
+IF stLogin.bOptStartNewTest AND NOT bOldOptNew THEN
     stLogin.bOptLoadPreviousTest := FALSE;
 ELSIF stLogin.bOptLoadPreviousTest AND NOT bOldOptLoad THEN
     stLogin.bOptStartNewTest := FALSE;
     IF (stLogin.nPreviousToolCount = 0) AND (eScanState = eScan_Idle) THEN
         eScanState := eScan_Open;
-    END_IF
-END_IF
+    END_IF;
+END_IF;
 
+// Ensure at least one option is always selected
 IF NOT stLogin.bOptStartNewTest AND NOT stLogin.bOptLoadPreviousTest THEN
     stLogin.bOptStartNewTest := TRUE;
-END_IF
+END_IF;
 
 bOldOptNew  := stLogin.bOptStartNewTest;
 bOldOptLoad := stLogin.bOptLoadPreviousTest;
 
-IF stLogin.bOptLoadPreviousTest THEN
-    IF stLogin.nSelectedToolIndex < 1 THEN
-        stLogin.nSelectedToolIndex := 1;
-    ELSIF (stLogin.nPreviousToolCount > 0) AND (stLogin.nSelectedToolIndex > UDINT_TO_INT(stLogin.nPreviousToolCount)) THEN
-        stLogin.nSelectedToolIndex := UDINT_TO_INT(stLogin.nPreviousToolCount);
-    END_IF
+// ── 2. Stepper Button Navigation (Wrap-Around Logic) ─────────────────────────
+IF stLogin.xBtnPrevTool THEN
+    stLogin.xBtnPrevTool := FALSE;
+    IF (stLogin.nPreviousToolCount > 0) AND stLogin.bOptLoadPreviousTest THEN
+        IF stLogin.nSelectedToolIndex > 1 THEN
+            stLogin.nSelectedToolIndex := stLogin.nSelectedToolIndex - 1;
+        ELSE
+            stLogin.nSelectedToolIndex := UDINT_TO_INT(stLogin.nPreviousToolCount); // Wrap to last
+        END_IF;
+    END_IF;
+END_IF;
 
-    IF (stLogin.nPreviousToolCount > 0) AND (stLogin.nSelectedToolIndex >= 1) THEN
+IF stLogin.xBtnNextTool THEN
+    stLogin.xBtnNextTool := FALSE;
+    IF (stLogin.nPreviousToolCount > 0) AND stLogin.bOptLoadPreviousTest THEN
+        IF stLogin.nSelectedToolIndex < UDINT_TO_INT(stLogin.nPreviousToolCount) THEN
+            stLogin.nSelectedToolIndex := stLogin.nSelectedToolIndex + 1;
+        ELSE
+            stLogin.nSelectedToolIndex := 1; // Wrap to first
+        END_IF;
+    END_IF;
+END_IF;
+
+// ── 3. Clamp Index & Synchronize (Only in "Load Previous" Mode) ──────────────
+IF stLogin.bOptLoadPreviousTest THEN
+    IF stLogin.nPreviousToolCount > 0 THEN
+        // Safety clamp: keep index strictly within [1 .. nPreviousToolCount]
+        IF stLogin.nSelectedToolIndex < 1 THEN
+            stLogin.nSelectedToolIndex := 1;
+        ELSIF stLogin.nSelectedToolIndex > UDINT_TO_INT(stLogin.nPreviousToolCount) THEN
+            stLogin.nSelectedToolIndex := UDINT_TO_INT(stLogin.nPreviousToolCount);
+        END_IF;
+        // Synchronize Tool Number
         stLogin.sSelectedToolNumber := stLogin.aPreviousToolList[stLogin.nSelectedToolIndex];
         stLogin.sToolNumber         := stLogin.sSelectedToolNumber;
-    END_IF
-END_IF
-]]></ST>
+        // Synchronize Username to match the selected tool
+        stLogin.sSelectedUserName   := stLogin.aPreviousUserList[stLogin.nSelectedToolIndex];
+        stLogin.sUserName           := stLogin.sSelectedUserName;
+    ELSE
+        stLogin.sSelectedToolNumber := '';
+        stLogin.sSelectedUserName   := '';
+        stLogin.nSelectedToolIndex  := 1;
+    END_IF;
+END_IF;]]></ST>
       </Implementation>
     </Action>
     <Action Name="ACT_DataMirror" Id="{15000000-0000-4000-8000-000000000086}">
@@ -196,32 +230,43 @@ CASE eScanState OF
             ELSE
                 sLineBuffer := fbFileGets.sLine;
                 fbFileGets(bExecute := FALSE);
-
                 nComma1 := FIND(sLineBuffer, ',');
-                IF nComma1 > 0 THEN
+                // 1. Ensure first comma exists and username is not empty
+                IF nComma1 > 1 THEN
+                    // Extract Username (Column 1, before first comma)
+                    sExtractedUser := LEFT(sLineBuffer, nComma1 - 1);
+                    // 2. Get remainder of the line after first comma
                     sRest   := RIGHT(sLineBuffer, LEN(sLineBuffer) - nComma1);
                     nComma2 := FIND(sRest, ',');
                     IF nComma2 > 1 THEN
+                        // Extract Tool / Machine Number (Column 2, before second comma)
                         sExtractedTool := LEFT(sRest, nComma2 - 1);
-
-                        IF (sExtractedTool <> '') AND (sExtractedTool <> 'MachineNo') AND (FIND(sExtractedTool, 'Machine') = 0) THEN
+                        // 3. Filter out CSV Header row and empty values
+                        IF (sExtractedTool <> '') AND (sExtractedTool <> 'MachineNo') 
+                           AND (FIND(sExtractedTool, 'Machine') = 0) 
+                           AND (sExtractedUser <> 'Username') THEN
+                           
                             bFound := FALSE;
+                            // Check if this tool is already in our list
                             FOR i := 1 TO stLogin.nPreviousToolCount DO
                                 IF stLogin.aPreviousToolList[i] = sExtractedTool THEN
                                     bFound := TRUE;
+                                    // Update to the latest operator who tested this tool
+                                    stLogin.aPreviousUserList[i] := sExtractedUser;
                                     EXIT;
-                                END_IF
-                            END_FOR
-
+                                END_IF;
+                            END_FOR;
+                            // If tool is unique and array limit not reached, append both
                             IF NOT bFound AND (stLogin.nPreviousToolCount < 50) THEN
                                 stLogin.nPreviousToolCount := stLogin.nPreviousToolCount + 1;
                                 stLogin.aPreviousToolList[stLogin.nPreviousToolCount] := sExtractedTool;
-                            END_IF
-                        END_IF
-                    END_IF
-                END_IF
-            END_IF
-        END_IF
+                                stLogin.aPreviousUserList[stLogin.nPreviousToolCount] := sExtractedUser;
+                            END_IF;
+                        END_IF;
+                    END_IF;
+                END_IF;
+            END_IF;
+        END_IF;
 
     eScan_Close:
         fbFileClose(sNetId := '', hFile := hFile, bExecute := TRUE);
@@ -233,6 +278,7 @@ CASE eScanState OF
                 stLogin.sSelectedToolNumber := stLogin.aPreviousToolList[1];
                 IF stLogin.bOptLoadPreviousTest THEN
                     stLogin.sToolNumber := stLogin.sSelectedToolNumber;
+					stLogin.sUserName   := stLogin.sSelectedUserName;
                 END_IF
             END_IF
             eScanState := eScan_Idle;
@@ -257,7 +303,8 @@ END_CASE
       <LineId Id="2" Count="0" />
     </LineIds>
     <LineIds Name="FB_HmiLogin.ACT_CheckboxHandling">
-      <LineId Id="2" Count="27" />
+      <LineId Id="55" Count="40" />
+      <LineId Id="113" Count="19" />
       <LineId Id="1" Count="0" />
     </LineIds>
     <LineIds Name="FB_HmiLogin.ACT_DataMirror">
@@ -273,7 +320,11 @@ END_CASE
       <LineId Id="1" Count="0" />
     </LineIds>
     <LineIds Name="FB_HmiLogin.ACT_ScanToolList">
-      <LineId Id="2" Count="99" />
+      <LineId Id="2" Count="37" />
+      <LineId Id="104" Count="44" />
+      <LineId Id="74" Count="11" />
+      <LineId Id="103" Count="0" />
+      <LineId Id="86" Count="15" />
       <LineId Id="1" Count="0" />
     </LineIds>
   </POU>

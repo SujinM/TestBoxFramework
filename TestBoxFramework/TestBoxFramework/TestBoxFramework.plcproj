@@ -59,6 +59,9 @@
     <Compile Include="DUTs\Enums\E_SlaveStates.TcDUT">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="DUTs\Enums\E_MasterStates.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="DUTs\Enums\E_SlaveErrorBits.TcDUT">
       <SubType>Code</SubType>
     </Compile>
@@ -137,6 +140,9 @@
     <Compile Include="POUs\06_Drivers\FB_Driver_EtherCATBus_Base.TcPOU">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="POUs\06_Drivers\FB_Driver_EtherCATBus_Base1.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="POUs\MAIN.TcPOU">
       <SubType>Code</SubType>
     </Compile>
@@ -182,6 +188,10 @@
     <Folder Include="POUs\06_Drivers" />
   </ItemGroup>
   <ItemGroup>
+    <PlaceholderReference Include="CT_Auxiliary">
+      <DefaultResolution>CT_Auxiliary, * (centrotherm)</DefaultResolution>
+      <Namespace>CT_Auxiliary</Namespace>
+    </PlaceholderReference>
     <PlaceholderReference Include="CmpBitmapPool">
       <DefaultResolution>CmpBitmapPool, * (System)</DefaultResolution>
       <Namespace>CmpBitmapPool</Namespace>
@@ -227,6 +237,9 @@
       <Namespace>VisuNativeControl</Namespace>
       <SystemLibrary>true</SystemLibrary>
       <ResolverGuid>2717eb6a-dd07-4c66-8d8d-cacebd7b18ae</ResolverGuid>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc2_EtherCAT">
+      <DefaultResolution>Tc2_EtherCAT, * (Beckhoff Automation GmbH)</DefaultResolution>
     </PlaceholderReference>
     <PlaceholderReference Include="Tc2_Standard">
       <DefaultResolution>Tc2_Standard, * (Beckhoff Automation GmbH)</DefaultResolution>
